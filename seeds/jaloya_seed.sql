@@ -4,12 +4,12 @@
 -- database state, and that tests don't interfere with each other.
 
 -- First, we must delete (drop) all our tables
-DROP TABLE IF EXISTS users;
-DROP SEQUENCE IF EXISTS users_id_seq;
 DROP TABLE IF EXISTS bookings;
 DROP SEQUENCE IF EXISTS bookings_id_seq;
 DROP TABLE IF EXISTS spaces;
 DROP SEQUENCE IF EXISTS spaces_id_seq;
+DROP TABLE IF EXISTS users;
+DROP SEQUENCE IF EXISTS users_id_seq;
 
 -- Then, we recreate them
 CREATE SEQUENCE IF NOT EXISTS users_id_seq;
@@ -21,13 +21,6 @@ CREATE TABLE users (
     phone VARCHAR(255)
 );
 
-CREATE SEQUENCE IF NOT EXISTS bookings_id_seq;
-CREATE TABLE bookings (
-    id SERIAL PRIMARY KEY,
-    space_id INTEGER, CONSTRAINT fk_space FOREIGN KEY(space_id) REFERENCES spaces(id) ON DELETE CASCADE,
-    user_id INTEGER, CONSTRAINT fk_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
 CREATE SEQUENCE IF NOT EXISTS spaces_id_seq;
 CREATE TABLE spaces (
     id SERIAL PRIMARY KEY,
@@ -37,10 +30,18 @@ CREATE TABLE spaces (
     user_id INTEGER, CONSTRAINT fk_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE SEQUENCE IF NOT EXISTS bookings_id_seq;
+CREATE TABLE bookings (
+    id SERIAL PRIMARY KEY,
+    space_id INTEGER, CONSTRAINT fk_space FOREIGN KEY(space_id) REFERENCES spaces(id) ON DELETE CASCADE,
+    user_id INTEGER, CONSTRAINT fk_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
 -- Finally, we add any records that are needed for the tests to run
-INSERT INTO users (name,dob, email, phone) VALUES ('Jack', 1997-03-22, 'jedwards@gmail.com', '01234567890');
-INSERT INTO users (name,dob, email, phone) VALUES ('Yanis', 2001-11-13, 'yaityounes@gmail.com', '01234567891');
-INSERT INTO users (name,dob, email, phone) VALUES ('Lorik', 2000-11-30, 'lhaxhija@gmail.com', '01234567892');
+INSERT INTO users (name,dob, email, phone) VALUES ('Jack', '1997-03-22', 'jedwards@gmail.com', '01234567890');
+INSERT INTO users (name,dob, email, phone) VALUES ('Yanis', '2001-11-13', 'yaityounes@gmail.com', '01234567891');
+INSERT INTO users (name,dob, email, phone) VALUES ('Lorik', '2000-11-30', 'lhaxhija@gmail.com', '01234567892');
 
 INSERT INTO spaces (name,description, price, user_id) VALUES ('2 bedroom cottage', 'nice 2 bedroom cottage', 125.00, 2);
 INSERT INTO spaces (name,description, price, user_id) VALUES ('1 bedroom appartment', 'nice 1 bedroom appartment', 85.00, 3);
