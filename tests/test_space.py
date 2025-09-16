@@ -13,3 +13,18 @@ def test_class_instantiates_with_correct_parameters():
     assert space.price_per_night == Decimal("75.00")
     assert space.available_from == date(2025, 9, 16)
     assert space.available_until == date(2025, 9, 20)
+
+"""
+Test REPR function outputs correctly 
+"""
+def test_space_repr():
+    space = Space(
+        None,
+        name="Cozy Cabin",
+        description="A small cozy cabin in the woods",
+        price_per_night=100,
+        available_from=date(2025, 9, 1),
+        available_until=date(2025, 9, 30)
+    )
+    expect = "Space(Cozy Cabin, A small cozy cabin in the woods, 100, 2025-09-01, 2025-09-30)"
+    assert repr(space) == expect
