@@ -1,23 +1,38 @@
 from lib.database_connection import get_flask_database_connection
 from flask import render_template, request, redirect
-
+from lib.space_repository import SpaceRepository
+from lib.space import Space
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
     def get_homepage(): 
-        return render_template('/homepage.html')
-    
-    @app.route('/list-a-space', methods=['GET'])
-    def get_list_a_space():
-        return render_template('/list-a-space.html')
-    
-    @app.route('/my-spaces', methods=['POST'])
-    def get_my_spaces(): 
-        return render_template('/my-spaces.html')
+        return render_template('homepage.html')
 
-    @app.route('/list-a-space', methods=['POST'])
-    def post_list_a_space():
+    @app.route('/my-spaces', methods=['GET'])
+    def get_my_spaces(): 
         connection = get_flask_database_connection(app)
-        repository = SpacesRepository(connection)
-        new_space = Space(None, name, description, price_per_night, available_from, available_until)
-        repository.create(new_space) 
-        return redirect('/my-spaces.html')
+        repository = SpaceRepository(connection)
+        spaces = repository.all()
+        return render_template('/my-spaces.html', spaces = spaces)
+    
+    @app.route('/list-a-space', methods=['GET', 'POST'])
+    def list_a_space():
+        connection = get_flask_database_connection(app)
+        repository = SpaceRepository(connection)
+        if request.method == 'POST':
+            name = request.form.get('name')
+            description = request.form.get('description')
+            price_per_night = request.form.get('price_per_night')
+            available_from = request.form.get('available_from')
+            available_until = request.form.get('available_until')
+            new_space = Space(None, name, description, price_per_night, available_from, available_until)
+            repository.create(new_space)
+            return redirect('/my-spaces')
+        return render_template('list-a-space.html')
+
+    @app.route('/my-spaces/<int:id>', methods=['GET'])
+    def get_space(id): 
+        connection = get_flask_database_connection(app)
+        repository = SpaceRepository(connection)
+        space = repository.find(id)
+        return render_template('space-listing.html', space = space)
+        

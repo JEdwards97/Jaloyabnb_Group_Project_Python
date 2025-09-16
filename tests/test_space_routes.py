@@ -11,12 +11,11 @@ def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
     page.fill('input[name=available_from]', "2026-03-22")
     page.fill('input[name=available_until]', "2026-03-28")
     page.click('text=List space') 
-    page.click("text=My Spaces")
     page.click("text=Beautiful relaxing space") 
-    spaces_tag = page.locator(".t-spaces") 
+    spaces_tag = page.locator(".t-space-container")
     expect(spaces_tag).to_have_text(
         "Beautiful relaxing space\n"
         "A nice big relaxing space to vibe\n"
-        "£75 per night\n"
-        "Available from: 22/03/2026 until 28/03/2026"
+        "£75.00 per night\n"
+        "Available from: 2026-03-22 until 2026-03-28"
     )

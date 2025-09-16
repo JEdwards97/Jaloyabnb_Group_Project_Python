@@ -106,4 +106,4 @@ def test_delete_function_correctly_removes_space(db_connection):
             available_until=date(2025, 10, 15),
         )
     ]
-    assert result == expectedp
+    assert result == expected

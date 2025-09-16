@@ -11,5 +11,13 @@
     </head>
     <body>
         <p>My Spaces</p>
+
+        <div> 
+            {% for space in spaces%}
+                <a href = "/my-spaces/{{space.id}}"> {{space.name}} </a>
+                <br>
+            {% endfor %}
+
+        </div>
     </body>
 </html>

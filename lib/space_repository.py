@@ -19,6 +19,7 @@ class SpaceRepository():
     
     def create(self, space): 
         rows = self._connection.execute('INSERT INTO spaces (name, description, price, available_from, available_until) VALUES (%s, %s, %s, %s, %s) RETURNING ID', [space.name, space.description, space.price_per_night, space.available_from, space.available_until])
+        space.id = rows[0]['id']
         return None
 
     def delete(self, space_id):
