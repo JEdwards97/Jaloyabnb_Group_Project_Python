@@ -11,7 +11,7 @@ def test_user_constructs():
         email="test@example.com",
         dob=date(1990, 5, 20),
         phone="01234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert user.id == 1
     assert user.name == "Test Name"
@@ -31,7 +31,7 @@ def test_user_password_hashing():
         email="david@example.com",
         dob=date(1990, 5, 21),
         phone="1234567890",
-        password=raw_password
+        raw_password=raw_password
     )
     # The stored hash should NOT equal the raw password
     assert user.password_hash != raw_password
@@ -52,7 +52,7 @@ def test_users_format_nicely():
         email="test@example.com",
         dob=date(1990, 5, 20),
         phone="01234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     # Unhashed password not included in __repr__
     assert str(user) == "User(1, Test Name, test@example.com, 20/5/1990, 01234567890)"
@@ -69,7 +69,7 @@ def test_users_are_equal():
         email="test@example.com",
         dob=date(1990, 5, 20),
         phone="01234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     user2 = User.create(
         id=1,
@@ -77,7 +77,7 @@ def test_users_are_equal():
         email="test@example.com",
         dob=date(1990, 5, 20),
         phone="01234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert user1 == user2
 
@@ -93,7 +93,7 @@ def test_user_is_valid():
         dob=date(2000, 2, 15),
         email="alice@example.com",
         phone="1234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert valid_user.is_valid() == True
 
@@ -105,7 +105,7 @@ def test_user_is_invalid_name():
         dob=date(2002, 1, 30),
         email="bob@example.com",
         phone="1234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert invalid_user.is_valid() == False
 
@@ -117,7 +117,7 @@ def test_user_is_invalid_email():
         dob=date(1996, 12, 11),
         email="not-an-email",
         phone="1234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert invalid_user.is_valid() == False
 
@@ -129,7 +129,7 @@ def test_user_is_invalid_dob():
         dob=date(3000, 5, 21),
         email="charlie@example.com",
         phone="1234567890",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert invalid_user.is_valid() == False
 
@@ -141,7 +141,7 @@ def test_user_is_invalid_phone():
         dob=date(1990, 5, 1),
         email="charlie@example.com",
         phone="",
-        password="my@password1"
+        raw_password="my@password1"
     )
     assert invalid_user.is_valid() == False
 
@@ -153,7 +153,7 @@ def test_user_is_invalid_password_empty():
         dob=date(1990, 5, 1),
         email="charlie@example.com",
         phone="1234567890",
-        password=""
+        raw_password=""
     )
     assert invalid_user.is_valid() == False
 
@@ -165,7 +165,7 @@ def test_user_is_invalid_password_too_short():
         dob=date(1990, 5, 1),
         email="charlie@example.com",
         phone="1234567890",
-        password="myp"
+        raw_password="myp"
     )
     assert invalid_user.is_valid() == False
     
@@ -177,7 +177,7 @@ def test_user_is_invalid_password_no_at_char():
         dob=date(1990, 5, 1),
         email="charlie@example.com",
         phone="1234567890",
-        password="mypassword1"
+        raw_password="mypassword1"
     )
     assert invalid_user.is_valid() == False
 
@@ -189,6 +189,6 @@ def test_user_is_invalid_password_no_number():
         dob=date(1990, 5, 1),
         email="charlie@example.com",
         phone="1234567890",
-        password="my@password"
+        raw_password="my@password"
     )
     assert invalid_user.is_valid() == False
