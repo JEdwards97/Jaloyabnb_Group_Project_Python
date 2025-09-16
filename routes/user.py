@@ -30,6 +30,20 @@ def apply_user_routes(app, login_manager, users):
         login_user(user)
         return redirect(url_for("home"))
     
+    @app.route("/login", methods=["GET"])
+    def get_login():
+        return render_template("login.html")
+    
+    @app.route("/login", methods=["POST"])
+    def post_login():
+        email = request.form["email"]
+        if email not in users or request.form["password"] != users[email]["password"]:
+            return "Invalid credentials <a href='/login'>Try again</a>", 400
+        user = User()
+        user.id = email
+        login_user(user)
+        return redirect(url_for("home"))
+    
     @app.route("/protected")
     @login_required
     def protected():
