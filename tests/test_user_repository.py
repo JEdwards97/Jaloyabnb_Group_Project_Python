@@ -39,7 +39,7 @@ def test_create_user(db_connection):
     db_connection.seed("seeds/jaloya_seed.sql")
     repository = UserRepository(db_connection)
 
-    new_user = User(None, "Alice", date(1995, 5, 15), "alice@example.com", "01234567893", None)
+    new_user = User(None, "Alice", "alice@example.com",  date(1995, 5, 15), "01234567893", None)
     created_user = repository.create(new_user)
 
     # Assuming the database auto-increments the ID
