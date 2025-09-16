@@ -1,5 +1,5 @@
 from passlib.hash import bcrypt
-from datetime import date
+from datetime import date, datetime
 import logging
 import re
 
@@ -34,8 +34,11 @@ class User:
         """
         String representation of User with ISO 8601 date standard
         """
-        return f"User({self.id}, {self.name}, {self.email}, {self.dob.strftime('%Y/%m/%d')}, {self.phone})"
-        
+        dob = self.dob
+        if isinstance(dob, str):
+            dob = datetime.strptime(dob, "%Y-%m-%d").date()
+        return f"User({self.id}, {self.name}, {self.email}, {dob.strftime('%Y/%m/%d')}, {self.phone})"  
+    
     def __eq__(self, other) -> bool:
         """
         Compare with fields excluding password_hash
