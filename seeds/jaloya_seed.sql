@@ -26,7 +26,9 @@ CREATE TABLE spaces (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255),
     description VARCHAR(255),
-    price FLOAT,
+    price DECIMAL(10, 2),
+    available_from DATE, 
+    available_until DATE, 
     user_id INTEGER, CONSTRAINT fk_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -43,8 +45,8 @@ INSERT INTO users (name,dob, email, phone) VALUES ('Jack', '1997-03-22', 'jedwar
 INSERT INTO users (name,dob, email, phone) VALUES ('Yanis', '2001-11-13', 'yaityounes@gmail.com', '01234567891');
 INSERT INTO users (name,dob, email, phone) VALUES ('Lorik', '2000-11-30', 'lhaxhija@gmail.com', '01234567892');
 
-INSERT INTO spaces (name,description, price, user_id) VALUES ('2 bedroom cottage', 'nice 2 bedroom cottage', 125.00, 2);
-INSERT INTO spaces (name,description, price, user_id) VALUES ('1 bedroom appartment', 'nice 1 bedroom appartment', 85.00, 3);
+INSERT INTO spaces (name,description, price, available_from, available_until, user_id) VALUES ('2 bedroom cottage', 'nice 2 bedroom cottage', 125.00, '2025-09-19', '2025-09-21', 2);
+INSERT INTO spaces (name,description, price, available_from, available_until, user_id) VALUES ('1 bedroom apartment', 'nice 1 bedroom apartment', 85.00, '2025-10-11', '2025-10-15', 3);
 
 INSERT INTO bookings (space_id, user_id) VALUES (2, 1);
 INSERT INTO bookings (space_id, user_id) VALUES (2, 3);
