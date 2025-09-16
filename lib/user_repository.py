@@ -59,6 +59,31 @@ class UserRepository:
             row["phone"],
             None
         )
+        
+    def find_by_email(self, email):
+        """
+        Retrieves a single user by their email.
+
+        Args:
+            email (str): The email of the user to retrieve.
+
+        Returns:
+            User or None: The User object if found, otherwise None.
+        """
+        rows = self._connection.execute(
+            'SELECT * FROM users WHERE email = %s', [email]
+        )
+        if not rows:
+            return None
+        row = rows[0]
+        return User(
+            row["id"],
+            row["name"],
+            row["dob"],
+            row["email"],
+            row["phone"],
+            row["password_hash"]
+        )
 
     def create(self, user):
         """
