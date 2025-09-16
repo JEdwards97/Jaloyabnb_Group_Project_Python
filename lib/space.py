@@ -3,7 +3,7 @@ from decimal import Decimal
 
 class Space: 
     
-    def __init__(self, name, description, price_per_night: Decimal, available_from: date, available_until: date):  
+    def __init__(self, id, name, description, price_per_night: Decimal, available_from: date, available_until: date): 
         self.id = id 
         self.name = name
         self.description = description
