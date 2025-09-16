@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>MakersBnB</title>
+        <link rel="stylesheet" href="/static/style.css" >
+    </head>
+    <body>
+        <p>List a space</p>
+
+        <form action="/my-spaces" method="post">
+        <p> 
+            <label for="name"> Space name </label>
+            <br> 
+            <input type="text" name="name" id="name">
+        </p> 
+
+        <p> 
+            <label for="description"> Space Description </label>
+            <br> 
+            <input type="text" name="description" id="description">
+        </p> 
+
+        <p> 
+            <label for="price_per_night"> Price per night </label>
+            <br> 
+            <span> £ </span> <input type="number" name="price_per_night" id="price_per_night">
+        </p> 
+        
+        <p> 
+            <label for="available_from"> Available from </label>
+            <br> 
+            <input type="date" name="available_from" id="available_from">
+        </p> 
+        <p> 
+            <label for="available_until"> Available until </label>
+            <br> 
+            <input type="date" name="available_until" id="available_until">
+        </p> 
+        <p>
+            <input type="submit" value ="List Space">
+        </p>
+        </form>
+    </body>
+</html>
+

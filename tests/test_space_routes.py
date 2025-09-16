@@ -7,7 +7,7 @@ def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
     page.click("text=List Space")
     page.fill('input[name=name]', "Beautiful relaxing space") 
     page.fill('input[name=description]', "A nice big relaxing space to vibe") 
-    page.fill('input[name=price]', "75")
+    page.fill('input[name=price_per_night]', "75")
     page.fill('input[name=available_from]', "2026-03-22")
     page.fill('input[name=available_until]', "2026-03-28")
     page.click('text=List space') 

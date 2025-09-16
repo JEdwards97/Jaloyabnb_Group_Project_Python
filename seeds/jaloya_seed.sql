@@ -26,7 +26,7 @@ CREATE TABLE spaces (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255),
     description VARCHAR(255),
-    price FLOAT,
+    price DECIMAL(10, 2),
     user_id INTEGER, CONSTRAINT fk_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
