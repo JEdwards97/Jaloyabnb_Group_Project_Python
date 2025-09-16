@@ -16,9 +16,10 @@ CREATE SEQUENCE IF NOT EXISTS users_id_seq;
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255),
-    dob DATE,
     email VARCHAR(255),
-    phone VARCHAR(255)
+    dob DATE,
+    phone VARCHAR(255),
+    password_hash VARCHAR(255)
 );
 
 CREATE SEQUENCE IF NOT EXISTS spaces_id_seq;
@@ -41,9 +42,9 @@ CREATE TABLE bookings (
 
 
 -- Finally, we add any records that are needed for the tests to run
-INSERT INTO users (name,dob, email, phone) VALUES ('Jack', '1997-03-22', 'jedwards@gmail.com', '01234567890');
-INSERT INTO users (name,dob, email, phone) VALUES ('Yanis', '2001-11-13', 'yaityounes@gmail.com', '01234567891');
-INSERT INTO users (name,dob, email, phone) VALUES ('Lorik', '2000-11-30', 'lhaxhija@gmail.com', '01234567892');
+INSERT INTO users (name, email, dob, phone, password_hash) VALUES ('Jack', 'jedwards@gmail.com', '1997-03-22', '01234567890', NULL);
+INSERT INTO users (name, email, dob, phone, password_hash) VALUES ('Yanis', 'yaityounes@gmail.com', '2001-11-13', '01234567891',  NULL);
+INSERT INTO users (name, email, dob, phone, password_hash) VALUES ('Lorik', 'lhaxhija@gmail.com', '2000-11-30', '01234567892',  NULL);
 
 INSERT INTO spaces (name,description, price, available_from, available_until, user_id) VALUES ('2 bedroom cottage', 'nice 2 bedroom cottage', 125.00, '2025-09-19', '2025-09-21', 2);
 INSERT INTO spaces (name,description, price, available_from, available_until, user_id) VALUES ('1 bedroom apartment', 'nice 1 bedroom apartment', 85.00, '2025-10-11', '2025-10-15', 3);
