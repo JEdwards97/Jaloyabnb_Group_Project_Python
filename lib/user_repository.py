@@ -28,8 +28,8 @@ class UserRepository:
             users.append(User(
                 row["id"],
                 row["name"],
-                row["dob"],
                 row["email"],
+                row["dob"],
                 row["phone"],
                 None
             ))
@@ -54,8 +54,8 @@ class UserRepository:
         return User(
             row["id"],
             row["name"],
-            row["dob"],
             row["email"],
+            row["dob"],
             row["phone"],
             None
         )
@@ -79,8 +79,8 @@ class UserRepository:
         return User(
             row["id"],
             row["name"],
-            row["dob"],
             row["email"],
+            row["dob"],
             row["phone"],
             row["password_hash"]
         )
