@@ -1,5 +1,7 @@
 from lib.user import User
 from datetime import date
+import pytest
+from lib.user import User, ValidationError
 
 """
 User constructs with an id, name, email, dob, phone, password
@@ -24,7 +26,7 @@ def test_user_constructs():
 Checks if password is hashing
 """
 def test_user_password_hashing():
-    raw_password = "MySecret123!"
+    raw_password = "MySecret123@!"
     user = User.create(
         id=1,
         name="David",
@@ -86,7 +88,6 @@ We can test if a user
 has valid attributes
 """
 def test_user_is_valid():
-    # Valid user
     valid_user = User.create(
         id=1,
         name="Alice",
@@ -97,8 +98,10 @@ def test_user_is_valid():
     )
     assert valid_user.is_valid() == True
 
+"""
+Invalid user: empty name
+"""
 def test_user_is_invalid_name():
-    # Invalid user: empty name
     invalid_user = User.create(
         id=1,
         name="",
@@ -107,10 +110,15 @@ def test_user_is_invalid_name():
         phone="1234567890",
         raw_password="my@password1"
     )
-    assert invalid_user.is_valid() == False
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_name()
+    
+    assert str(exc_info.value) == "Name cannot be empty"
 
+"""
+Invalid user: invalid email
+"""
 def test_user_is_invalid_email():
-    # Invalid user: invalid email
     invalid_user = User.create(
         id=1,
         name="Dana",
@@ -119,10 +127,49 @@ def test_user_is_invalid_email():
         phone="1234567890",
         raw_password="my@password1"
     )
-    assert invalid_user.is_valid() == False
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_email()
+    
+    assert str(exc_info.value) == "Email is invalid"
 
-def test_user_is_invalid_dob():
-    # Invalid user: future dob
+"""
+Invalid user: invalid email, no @ char
+"""
+def test_user_is_invalid_email_no_at_char():
+    invalid_user = User.create(
+        id=1,
+        name="Dana",
+        dob=date(1996, 12, 11),
+        email="dana.com",
+        phone="1234567890",
+        raw_password="my@password1"
+    )
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_email()
+    
+    assert str(exc_info.value) == "Email is invalid"
+
+"""
+Invalid user: invalid email, no end domain
+"""
+def test_user_is_invalid_email_no_domain():
+    invalid_user = User.create(
+        id=1,
+        name="Dana",
+        dob=date(1996, 12, 11),
+        email="dana@com",
+        phone="1234567890",
+        raw_password="my@password1"
+    )
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_email()
+    
+    assert str(exc_info.value) == "Email is invalid"
+
+"""
+Invalid user: future dob
+"""
+def test_user_is_invalid_dob_future():
     invalid_user = User.create(
         id=1,
         name="Charlie",
@@ -131,10 +178,32 @@ def test_user_is_invalid_dob():
         phone="1234567890",
         raw_password="my@password1"
     )
-    assert invalid_user.is_valid() == False
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_dob()
+    
+    assert str(exc_info.value) == "DOB is not in a valid range"
 
+"""
+Invalid user: dob far into past
+"""
+def test_user_is_invalid_dob_past():
+    invalid_user = User.create(
+        id=1,
+        name="Charlie",
+        dob=date(1899, 5, 21),
+        email="charlie@example.com",
+        phone="1234567890",
+        raw_password="my@password1"
+    )
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_dob()
+    
+    assert str(exc_info.value) == "DOB is not in a valid range"
+
+"""
+Invalid user: empty phone
+"""
 def test_user_is_invalid_phone():
-    # Invalid user: empty phone
     invalid_user = User.create(
         id=1,
         name="Charlie",
@@ -143,52 +212,49 @@ def test_user_is_invalid_phone():
         phone="",
         raw_password="my@password1"
     )
-    assert invalid_user.is_valid() == False
+    with pytest.raises(ValidationError) as exc_info:
+        invalid_user.is_valid_phone()
+    
+    assert str(exc_info.value) == "Phone cannot be empty"
 
+
+"""
+Invalid user: password empty
+"""
 def test_user_is_invalid_password_empty():
     # Invalid user: empty password
-    invalid_user = User.create(
-        id=1,
-        name="Charlie",
-        dob=date(1990, 5, 1),
-        email="charlie@example.com",
-        phone="1234567890",
-        raw_password=""
-    )
-    assert invalid_user.is_valid() == False
-
-def test_user_is_invalid_password_too_short():
-    # Invalid user: too short password
-    invalid_user = User.create(
-        id=1,
-        name="Charlie",
-        dob=date(1990, 5, 1),
-        email="charlie@example.com",
-        phone="1234567890",
-        raw_password="myp"
-    )
-    assert invalid_user.is_valid() == False
+    with pytest.raises(ValidationError) as exc_info:
+        User.create(id=1, name="Charlie", dob=date(1990,5,1),
+                    email="charlie@example.com", phone="1234567890", raw_password="")
     
-def test_user_is_invalid_password_no_at_char():
-    # Invalid user: too short password
-    invalid_user = User.create(
-        id=1,
-        name="Charlie",
-        dob=date(1990, 5, 1),
-        email="charlie@example.com",
-        phone="1234567890",
-        raw_password="mypassword1"
-    )
-    assert invalid_user.is_valid() == False
+    assert str(exc_info.value) == "Password cannot be empty"
 
+"""
+Invalid user: password too short (< 6 characters)
+"""
+def test_user_is_invalid_password_too_short():
+    with pytest.raises(ValidationError) as exc_info:
+        User.create(id=1, name="Charlie", dob=date(1990,5,1),
+                    email="charlie@example.com", phone="1234567890", raw_password="myp")
+    
+    assert str(exc_info.value) == "Password too short"
+
+"""
+Invalid user:password without an '@' character
+"""
+def test_user_is_invalid_password_no_at_char():
+    with pytest.raises(ValidationError) as exc_info:
+        User.create(id=1, name="Charlie", dob=date(1990,5,1),
+                    email="charlie@example.com", phone="1234567890", raw_password="mypassword1")
+    
+    assert str(exc_info.value) == "Password must contain '@'"
+
+"""
+Invalid user: password doesn't contain a number
+"""
 def test_user_is_invalid_password_no_number():
-    # Invalid user: too short password
-    invalid_user = User.create(
-        id=1,
-        name="Charlie",
-        dob=date(1990, 5, 1),
-        email="charlie@example.com",
-        phone="1234567890",
-        raw_password="my@password"
-    )
-    assert invalid_user.is_valid() == False
+    with pytest.raises(ValidationError) as exc_info:
+        User.create(id=1, name="Charlie", dob=date(1990,5,1),
+                    email="charlie@example.com", phone="1234567890", raw_password="mypassword@my")
+    
+    assert str(exc_info.value) == "Password must contain a number"
