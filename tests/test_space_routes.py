@@ -1,5 +1,7 @@
 from playwright.sync_api import Page, expect
 
+
+
 def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
     page.set_default_timeout(1000)
     db_connection.seed("seeds/jaloya_seed.sql")
@@ -19,3 +21,56 @@ def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
         "£75.00 per night\n"
         "Available from: 2026-03-22 until 2026-03-28"
     )
+
+
+# ================================
+# Test suite for MakersBnB routes
+# ================================
+
+# ---------- Homepage route ----------
+# GET /homepage
+# - should return 200
+# - should render homepage.html (look for some content from the template)
+
+# ---------- My Spaces route ----------
+# GET /my-spaces
+# - should return 200
+# - should render my-spaces.html
+# - should display spaces returned by repository (mock SpaceRepository.all)
+
+# ---------- List a space (GET) ----------
+# GET /list-a-space
+# - should return 200
+# - should render list-a-space.html (look for form elements)
+
+# ---------- List a space (POST success) ----------
+# POST /list-a-space with valid data
+# - should create a new space via repository.create
+# - should redirect to /my-spaces
+
+# ---------- List a space (POST validation failures) ----------
+# POST with available_from date in the past
+# - should flash "Dates cannot be in the past."
+# - should re-render list-a-space.html
+
+# POST with available_from > available_until
+# - should flash "'Available from' date cannot be after 'Available until' date."
+# - should re-render list-a-space.html
+
+# POST with missing form fields
+# - browser usually blocks this, but server-side should handle gracefully
+# - should not crash and should re-render form with an error message
+
+# ---------- View individual space ----------
+# GET /my-spaces/<id>
+# - should return 200
+# - should render space-listing.html
+# - should display the correct space details (mock SpaceRepository.find)
+
+# ---------- Edge cases ----------
+# GET /my-spaces/<id> with non-existent ID
+# - should return 404 or show "not found" message (depending on design)
+
+# POST /list-a-space
+
+

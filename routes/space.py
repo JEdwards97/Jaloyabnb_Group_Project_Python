@@ -1,7 +1,9 @@
 from lib.database_connection import get_flask_database_connection
-from flask import render_template, request, redirect
+from flask import render_template, request, redirect, flash
 from lib.space_repository import SpaceRepository
 from lib.space import Space
+from datetime import date, datetime
+
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
     def get_homepage(): 
@@ -24,6 +26,15 @@ def apply_space_routes(app):
             price_per_night = request.form.get('price_per_night')
             available_from = request.form.get('available_from')
             available_until = request.form.get('available_until')
+            available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
+            available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
+            today = date.today()
+            if available_from_date < today or available_until_date < today: 
+                flash("Dates cannot be in the past." "error")
+                return render_template('list-a-space.html')
+            if available_from_date > available_until_date: 
+                flash("'Available from' date cannot be after 'Available until' date.", "error")
+                return render_template('list-a-space.html')
             new_space = Space(None, name, description, price_per_night, available_from, available_until)
             repository.create(new_space)
             return redirect('/my-spaces')

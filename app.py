@@ -4,7 +4,6 @@ from lib.database_connection import get_flask_database_connection
 
 # Create a new Flask app
 app = Flask(__name__)
-    # Custom filter to format dates YYYY-MM-DD -> DD/MM/YYYY
 
 # == Your Routes Here ==
 
