@@ -30,7 +30,7 @@ class User:
         self.phone = phone
         self.password_hash = password_hash
     
-    def __repr__(self):
+    def __repr__(self) -> str:
         """
         String representation of User with ISO 8601 date standard
         """
@@ -51,7 +51,7 @@ class User:
         )
 
     @classmethod
-    def create(cls, id, name, email, dob, phone, raw_password) -> "User":
+    def create(cls, id: int, name: str, email: str, dob: date, phone: str, raw_password: str) -> "User":
         """
         Creates a new User instance from a raw password, hashing it automatically. Checks if password is valid.
         """
