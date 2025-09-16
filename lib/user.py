@@ -25,6 +25,9 @@ class User:
         self.phone = phone
         self.password_hash = password_hash
     
+    def __repr__(self):
+        return f"User({self.id}, {self.name}, {self.email}, {self.dob.strftime("%Y/%m/%d")}, {self.phone})"
+
     @classmethod
     def create(cls, id, name, email, dob, phone, raw_password) -> "User":
         """

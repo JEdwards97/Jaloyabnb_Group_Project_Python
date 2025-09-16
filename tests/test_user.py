@@ -55,7 +55,7 @@ def test_users_format_nicely():
         raw_password="my@password1"
     )
     # Unhashed password not included in __repr__
-    assert str(user) == "User(1, Test Name, test@example.com, 20/5/1990, 01234567890)"
+    assert str(user) == "User(1, Test Name, test@example.com, 1990/05/20, 01234567890)"
 
 """
 We can compare two identical user
