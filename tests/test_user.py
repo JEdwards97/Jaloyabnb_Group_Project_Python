@@ -21,6 +21,28 @@ def test_user_constructs():
     assert user.check_password("my@password1")
 
 """
+Checks if password is hashing
+"""
+def test_user_password_hashing():
+    raw_password = "MySecret123!"
+    user = User.create(
+        id=1,
+        name="David",
+        email="david@example.com",
+        dob=date(1990, 5, 21),
+        phone="1234567890",
+        password=raw_password
+    )
+    # The stored hash should NOT equal the raw password
+    assert user.password_hash != raw_password
+    
+    # check_password should return True for the correct password
+    assert user.check_password(raw_password) is True
+    
+    # check_password should return False for an incorrect password
+    assert user.check_password("wrongpassword") is False
+
+"""
 We can format users to strings nicely
 """
 def test_users_format_nicely():
