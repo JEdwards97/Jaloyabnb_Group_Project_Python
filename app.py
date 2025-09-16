@@ -1,25 +1,24 @@
 import os
 from flask import Flask, request, render_template
-from lib.database_connection import get_flask_database_connection
+from flask_login import current_user
+from flask_login import current_user
+import flask_login
 
-# Create a new Flask app
 app = Flask(__name__)
+app.secret_key = os.urandom(24)
 
-# == Your Routes Here ==
+login_manager = flask_login.LoginManager()
+login_manager.init_app(app)
 
-# GET /index
-# Returns the homepage
-# Try it:
-#   ; open http://localhost:5001/index
-@app.route('/index', methods=['GET'])
-def get_index():
-    return render_template('index.html')
+@app.route('/')
+def home():
+    return render_template('home.html', user=current_user if current_user.is_authenticated else None)
 
 from routes.user import apply_user_routes
-apply_user_routes(app)
 
-# These lines start the server if you run this file directly
-# They also start the server configured to use the test database
-# if started in test mode.
+users = {}
+
+apply_user_routes(app, login_manager, users)
+
 if __name__ == '__main__':
     app.run(debug=True, port=int(os.environ.get('PORT', 5001)))
