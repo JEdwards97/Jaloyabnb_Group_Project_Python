@@ -1,7 +1,8 @@
 from playwright.sync_api import Page, expect #type: ignore
 
+# Signup 
 """
-We can render Sign Up page
+Render signup page on GET /signup
 """
 
 def test_get_sign_up_page(page, test_web_address):
@@ -14,16 +15,33 @@ def test_get_sign_up_page(page, test_web_address):
 
     expect(page).to_have_url(f"http://{test_web_address}/")
 
+"""
+Return error when POST /signup with already registered email
+"""
+def test_return_error_sign_up_already_registered(page, test_web_address):
+    page.goto(f"http://{test_web_address}/signup")
+
+    page.fill("input[name='email']", "user@example.com")
+    page.fill("input[name='password']", "password")
+    
+    page.click('button[type="submit"]')
+    
+    page.goto(f"http://{test_web_address}/signup")
+    
+    page.fill("input[name='email']", "user@example.com")
+    page.fill("input[name='password']", "password")
+    
+    page.click('button[type="submit"]')
+    
+    expect(page.locator("body")).to_have_text("Email already registered Login here"), 400
 
 """
-Signup Tests
-"Render signup page on GET /signup"
+Successfully register new user on POST /signup and redirect to home
+"""
 
-"Return error when POST /signup with already registered email"
+"""
 
-"Successfully register new user on POST /signup and redirect to home"
-
-Login Tests
+# Login Tests
 "Render login page on GET /login"
 
 "Return error when POST /login with invalid email"
