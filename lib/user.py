@@ -69,21 +69,26 @@ class User:
         Checks password meets security rules:
         - Not empty
         - At least 6 characters
-        - Contains at least one '@'
+        - Contains at least one special character in '!@#$%^&*()-_+=[]{}|:;<>?,./~'
         - Contains at least one number
         
         Raises:
             ValidationError: If security rules not met
         """
+        SPECIAL_CHARS = set("!@#$%^&*()-_+=[]{}|:;<>?,./~")
         if not password:
             logging.error("Validation failed: Password cannot be empty")
             raise ValidationError("Password cannot be empty")
         if len(password) < 6:
             logging.error("Validation failed: Password too short")
             raise ValidationError("Password too short")
-        if "@" not in password:
-            logging.error("Validation failed: Password must contain '@'")
-            raise ValidationError("Password must contain '@'")
+        if not any(char in SPECIAL_CHARS for char in password):
+            logging.error(
+                f"Validation failed: Password must contain at least one special character ({''.join(SPECIAL_CHARS)})"
+            )
+            raise ValidationError(
+                "Password must contain at least one special character"
+            )
         if not any(char.isdigit() for char in password):
             logging.error("Validation failed: Password must contain a number")
             raise ValidationError("Password must contain a number")
