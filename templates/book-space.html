@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>MakersBnB</title>
+        <link rel="stylesheet" href="/static/style.css" >
+    </head>
+    <body>
+        <p>{{ user.name }}'s Space</p>
+        <p> <a href ="/"> Back </a> </p>
+
+            <ul class="t-space-container">
+                <li><h1>{{space.name}}</h1></li>
+                <li><p>{{space.description}}</p></li>
+                <li><p>£{{space.price_per_night}} per night</p></li>
+                <li><p>Available from: {{space.available_from}} until {{space.available_until}}</p></li>
+            </ul>
+        <button> <a href ="/"> Book </a> </button>
+
+    </body>
+</html>

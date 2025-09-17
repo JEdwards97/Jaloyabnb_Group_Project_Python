@@ -16,7 +16,7 @@
           <ul class="flex space-x-4">
             <li><a href="/list-a-space" class="text-gray-700 hover:text-blue-600">List Space</a></li>
             <li><a href="/my-bookings" class="text-gray-700 hover:text-blue-600">My Bookings</a></li>
-            <li><a href="/my-spaces" class="text-gray-700 hover:text-blue-600">My Spaces</a></li>
+            <li><a href="/my-spaces/{{ user.id }}" class="text-gray-700 hover:text-blue-600">My Spaces</a></li>
             <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
           </ul>
         {% else %}
