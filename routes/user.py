@@ -26,6 +26,8 @@ def apply_user_routes(app, login_manager):
 
     @app.route("/signup", methods=["GET","POST"])
     def signup():
+        if current_user.is_authenticated:
+            return redirect(url_for("home"))  # already logged in → go home
         if request.method == 'POST':
             connection = get_flask_database_connection(app)
             repository = UserRepository(connection)
