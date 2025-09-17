@@ -35,9 +35,10 @@ def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
 
 # ---------- My Spaces route ----------
 
-def test_get_my_spaces_route(web_client, mock):
+def test_get_my_spaces_route(web_client):
     response = web_client.get('/my-spaces')
     assert response.status_code == 200 
+    response.
 # GET /my-spaces
 # - should return 200
 # - should render my-spaces.html

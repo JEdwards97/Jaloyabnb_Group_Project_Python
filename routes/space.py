@@ -2,7 +2,6 @@ from lib.database_connection import get_flask_database_connection
 from flask import render_template, request, redirect, flash
 from lib.space_repository import SpaceRepository
 from lib.space import Space
-
 from datetime import date, datetime
 
 def apply_space_routes(app):
