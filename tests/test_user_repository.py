@@ -14,9 +14,9 @@ def test_get_all_records(db_connection): # See conftest.py to learn what `db_con
 
     # Assert on the results
     assert users == [
-        User(1, "Jack", date(1997, 3, 22), "jedwards@gmail.com", "01234567890", None),
-        User(2, "Yanis", date(2001, 11, 13), "yaityounes@gmail.com", "01234567891", None),
-        User(3, "Lorik", date(2000, 11, 30), "lhaxhija@gmail.com", "01234567892", None),
+        User(1, "Jack", "jedwards@gmail.com", date(1997, 3, 22), "01234567890", None),
+        User(2, "Yanis", "yaityounes@gmail.com", date(2001, 11, 13), "01234567891", None),
+        User(3, "Lorik", "lhaxhija@gmail.com", date(2000, 11, 30), "01234567892", None),
     ]
 
 """
@@ -28,7 +28,7 @@ def test_get_single_user(db_connection):
     repository = UserRepository(db_connection)
 
     user = repository.find(2)
-    assert user == User(2, "Yanis", date(2001, 11, 13), "yaityounes@gmail.com", "01234567891", None)
+    assert user == User(2, "Yanis", "yaityounes@gmail.com", date(2001, 11, 13), "01234567891", None)
 
 
 """
@@ -39,7 +39,7 @@ def test_create_user(db_connection):
     db_connection.seed("seeds/jaloya_seed.sql")
     repository = UserRepository(db_connection)
 
-    new_user = User(None, "Alice", "alice@example.com",  date(1995, 5, 15), "01234567893", None)
+    new_user = User(None, "Alice", "alice@example.com", date(1995, 5, 15), "01234567893", None)
     created_user = repository.create(new_user)
 
     # Assuming the database auto-increments the ID
@@ -62,6 +62,6 @@ def test_delete_user(db_connection):
 
     all_users = repository.all()
     assert all_users == [
-        User(1, "Jack", date(1997, 3, 22), "jedwards@gmail.com", "01234567890", None),
-        User(3, "Lorik", date(2000, 11, 30), "lhaxhija@gmail.com", "01234567892", None),
+        User(1, "Jack", "jedwards@gmail.com", date(1997, 3, 22), "01234567890", None),
+        User(3, "Lorik", "lhaxhija@gmail.com", date(2000, 11, 30), "01234567892", None),
     ]
