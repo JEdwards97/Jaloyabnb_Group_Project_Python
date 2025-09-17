@@ -12,6 +12,14 @@ class SpaceRepository():
             spaces.append(space)
         return spaces
     
+    def all_user(self, user_id):
+        rows = self._connection.execute('SELECT * from spaces WHERE user_id = %s',[user_id])
+        spaces = [] 
+        for row in rows: 
+            space = Space(row ['id'], row['name'], row['description'], row['price'], row['available_from'], row['available_until'])
+            spaces.append(space)
+        return spaces
+    
     def find(self, space_id):
         rows = self._connection.execute('SELECT * FROM spaces WHERE id = %s', [space_id])
         row = rows[0]
