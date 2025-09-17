@@ -20,7 +20,7 @@ def test_get_all_bookings(db_connection):
             id = 2,
             space_id = 2,
             user_id = 3,
-            booking_date = date(2025, 9, 22)
+            booking_date = date(2025, 9, 21)
         )
     ]
     assert result == expected
@@ -62,7 +62,7 @@ def test_when_create_is_called_new_booking_is_created_and_returned(db_connection
             id = 2,
             space_id = 2,
             user_id = 3,
-            booking_date = date(2025, 9, 22)
+            booking_date = date(2025, 9, 21)
         ),
         Booking(
             id = 3, 
@@ -87,6 +87,6 @@ def test_delete_function_correctly_removes_booking(db_connection):
             id = 2,
             space_id = 2,
             user_id = 3,
-            booking_date = date(2025, 9, 22)
+            booking_date = date(2025, 9, 21)
         )]
     assert result == expected
