@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>MakersBnB</title>
+        <link rel="stylesheet" href="/static/style.css" >
+    </head>
+    <body>
+        <p>Edit Your space</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul>
+                {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        {% endwith %}
+
+        
+<form action="/edit-space/{{ space.id }}" method="POST">
+    <input type="hidden" name="space_id" value="{{ space.id }}">
+
+    <p>
+        <label for="name">Space name</label><br>
+        <input type="text" name="name" id="name" value="{{ space.name }}" required>
+    </p>
+
+    <p>
+        <label for="description">Space Description</label><br>
+        <input type="text" name="description" id="description" value="{{ space.description }}" required>
+    </p>
+
+    <p>
+        <label for="price_per_night">Price per night</label><br>
+        <span>£</span>
+        <input type="number" name="price_per_night" id="price_per_night" value="{{ space.price_per_night }}" step="0.01" required>
+    </p>
+
+    <p>
+        <label for="available_from">Available from</label><br>
+        <input type="date" name="available_from" id="available_from" value="{{ space.available_from }}" required>
+    </p>
+
+    <p>
+        <label for="available_until">Available until</label><br>
+        <input type="date" name="available_until" id="available_until" value="{{ space.available_until }}" required>
+    </p>
+
+    <script>
+        const today = new Date().toISOString().split("T")[0];
+        document.getElementById("available_from").setAttribute('min', today);
+        document.getElementById("available_until").setAttribute("min", today);
+    </script>
+
+    <p>
+        <input type="submit" value="Update Space">
+    </p>
+</form>
+
+    </body>
+</html>
+
