@@ -19,7 +19,7 @@ CREATE TABLE users (
     email VARCHAR(255),
     dob DATE,
     phone VARCHAR(255),
-    password_hash VARCHAR(255)
+    password_hash BYTEA
 );
 
 CREATE SEQUENCE IF NOT EXISTS spaces_id_seq;
