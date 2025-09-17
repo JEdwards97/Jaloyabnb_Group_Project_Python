@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* If you want customizations: */
+@theme {
+  --color-primary: #1da1f2;
+  /* etc */
+}
+
+/* To reference custom CSS layers or utilities, you can use @layer etc. */
