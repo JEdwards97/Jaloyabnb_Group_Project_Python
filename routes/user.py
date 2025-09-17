@@ -5,12 +5,16 @@ from lib.user_repository import UserRepository
 from lib.user import User as UserModel, ValidationError
 from datetime import datetime
 
-def apply_user_routes(app, login_manager, users):
+def apply_user_routes(app, login_manager):
     class User(UserMixin):
         def __init__(self, user_model):
             self.id = str(user_model.id)
             self.user_model = user_model
 
+        @property
+        def name(self):
+            return self.user_model.name
+        
     @login_manager.user_loader
     def user_loader(user_id):
         connection = get_flask_database_connection(app)
