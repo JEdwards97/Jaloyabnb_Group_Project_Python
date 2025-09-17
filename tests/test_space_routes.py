@@ -92,3 +92,35 @@ def test_my_spaces(web_client):
         assert text in response.text
 
 
+#Edit a space edits a current exisiting space. 
+
+def test_edit_space_updated_db(page, test_web_address, db_connection):
+    db_connection.seed("seeds/jaloya_seed.sql")
+    # page.set_default_timeout(1000)
+    page.goto(f"http://{test_web_address}/signup")
+    page.fill("input[name='email']", "user@example.com")
+    page.fill("input[name='password']", "password1@")
+    page.fill("input[name='name']", "name")
+    page.fill("input[name='dob']", "2000-10-10")
+    page.fill("input[name='phone']", '01234567890')
+    page.click('button[type="submit"]')
+    
+    # List new space
+    page.goto(f"http://{test_web_address}/")
+    page.click("text=My Spaces")
+    page.click("text=2 bedroom cottage")
+    page.click("text=Edit")
+    page.fill('input[name=name]', "Updated cottage") 
+    page.fill('input[name=description]', "nice 2 bedroom cottage") 
+    page.fill('input[name=price_per_night]', "125")
+    page.fill('input[name=available_from]', "2025-09-19")
+    page.fill('input[name=available_until]', "2025-09-21")
+    page.click('text=Update space') 
+    page.click("text=Updated cottage") 
+    spaces_tag = page.locator(".t-space-container")
+    expect(spaces_tag).to_have_text(
+        "Updated cottage\n"
+        "nice 2 bedroom cottage\n"
+        "£125.00 per night\n"
+        "Available from: 2025-09-19 until 2025-09-21"
+    )
