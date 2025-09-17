@@ -2,6 +2,7 @@ from lib.database_connection import get_flask_database_connection
 from flask import render_template, request, redirect
 from lib.space_repository import SpaceRepository
 from lib.space import Space
+
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
     def get_homepage(): 

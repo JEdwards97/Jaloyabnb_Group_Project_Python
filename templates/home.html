@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>MakersBnB</title>
+        <link rel="stylesheet" href="/static/style.css" >
+    </head>
+    <body>
+        <p>This is the homepage.</p>
+        {% if user %}
+            <p>Welcome, {{ user.name }}!</p>
+            <ul>
+                <li><a href="/list-a-space">List Space</a></li>
+                <li><a href="/my-bookings">My Bookings</a></li>
+                <li><a href="/my-spaces">My Spaces</a></li>
+                <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            </ul>
+        {% else %}
+            <p>Welcome, Guest!</p>
+            <ul>
+                <li><a href="/signup">Sign Up</a></li>
+                <li><a href="/login">Login</a></li>
+            </ul>
+        {% endif %}
+    </body>
+</html>
