@@ -33,3 +33,6 @@ class SpaceRepository():
     def delete(self, space_id):
         self._connection.execute('DELETE FROM spaces WHERE id = %s', [space_id])
 
+    def update(self, space):
+        self._connection.execute('UPDATE spaces SET name = %s, description = %s, price = %s, available_from = %s, available_until = %s WHERE id = %s', [space.name, space.description, space.price_per_night, space.available_from, space.available_until, space.id])
+        return None

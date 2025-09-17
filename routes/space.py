@@ -1,9 +1,11 @@
 from lib.database_connection import get_flask_database_connection
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, flash, url_for
 from lib.space_repository import SpaceRepository
 from lib.space import Space
 from lib.user_repository import UserRepository
 from flask_login import login_required, current_user
+from datetime import date, datetime
+from decimal import Decimal 
 
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
@@ -27,10 +29,52 @@ def apply_space_routes(app):
             price_per_night = request.form.get('price_per_night')
             available_from = request.form.get('available_from')
             available_until = request.form.get('available_until')
-            new_space = Space(None, name, description, price_per_night, available_from, available_until)
+            available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
+            available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
+            today = date.today()
+            if available_from_date < today or available_until_date < today: 
+                flash("Dates cannot be in the past.", "error")
+                return render_template('list-a-space.html')
+            if available_from_date > available_until_date: 
+                flash("'Available from' date cannot be after 'Available until' date.", "error")
+                return render_template('list-a-space.html')
+            new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date)
             repository.create(new_space)
             return redirect('/my-spaces')
         return render_template('list-a-space.html')
+    
+    @app.route('/edit-space/<int:id>', methods=['GET', 'POST'])
+    def edit_space(id):
+        connection = get_flask_database_connection(app)
+        repository = SpaceRepository(connection)
+        space = repository.find(id)
+        print(space)
+        if request.method == 'POST':
+            space_id = int(request.form.get('space_id'))
+            name = request.form.get('name')
+            description = request.form.get('description')
+            price_per_night = request.form.get('price_per_night')
+            available_from = request.form.get('available_from')
+            available_until = request.form.get('available_until')
+            available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
+            available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
+            price = Decimal(price_per_night)
+            today = date.today()
+            print (space_id, name, description, price, available_from_date, available_until_date)
+            if available_from_date < today or available_until_date < today: 
+                flash("Dates cannot be in the past.", "error")
+                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date)
+                return render_template('edit-space.html')
+            if available_from_date > available_until_date: 
+                flash("'Available from' date cannot be after 'Available until' date.", "error")
+                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date)
+                return render_template('edit-space.html')
+            updated_space = Space(space_id, name, description, price, available_from_date, available_until_date)
+            print(updated_space)
+            repository.update(updated_space)
+            return redirect('/my-spaces')
+        return render_template('edit-space.html', space = space)
+
 
     @app.route('/my-spaces/<int:id>', methods=['GET'])
     @login_required
