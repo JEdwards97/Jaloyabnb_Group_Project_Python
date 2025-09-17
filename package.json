@@ -1,0 +1,32 @@
+{
+  "name": "makersbnb-python-seed",
+  "version": "1.0.0",
+  "description": "This repo contains the seed codebase for the MakersBnB project in Python (using  Flask and Pytest).",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yanis900/makersbnb-python-seed.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yanis900/makersbnb-python-seed/issues"
+  },
+  "homepage": "https://github.com/yanis900/makersbnb-python-seed#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.13",
+    "@tailwindcss/postcss": "^4.1.13",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.13"
+  }
+}
