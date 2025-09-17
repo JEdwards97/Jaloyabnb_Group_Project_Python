@@ -3,6 +3,8 @@ from flask import Flask, request, render_template
 from flask_login import current_user
 from flask_login import current_user
 import flask_login
+from lib.database_connection import get_flask_database_connection
+from lib.space_repository import SpaceRepository
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
@@ -11,8 +13,10 @@ login_manager.init_app(app)
 
 @app.route('/')
 def home():
-
-    return render_template('home.html', user=current_user if current_user.is_authenticated else None)
+    connection = get_flask_database_connection(app)
+    repository = SpaceRepository(connection)
+    spaces = repository.all()
+    return render_template('home.html', spaces=spaces, user=current_user if current_user.is_authenticated else None)
 
 @app.errorhandler(404)
 def page_not_found(e):

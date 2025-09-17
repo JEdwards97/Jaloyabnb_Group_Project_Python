@@ -11,12 +11,27 @@
             <ul>
                 <li><a href="/list-a-space">List Space</a></li>
                 <li><a href="/my-bookings">My Bookings</a></li>
-                <li><a href="/my-spaces">My Spaces</a></li>
+                <li><a href="/my-spaces/{{ user.id }}">My Spaces</a></li>
                 <li><a href="{{ url_for('logout') }}">Logout</a></li>
             </ul>
+            <ul>
+                {%for space in spaces %}
+                <li>
+                    <a href="book-space/{{ space.id }}">{{ space.name }}<a/>
+                <li/>
+                {% endfor %}
+            <ul/>
+
         {% else %}
             <p>Welcome, Guest!</p>
             <ul>
+                <ul>
+                {%for space in spaces %}
+                <li>
+                    <a href="book-space/{{ space.id }}">{{ space.name }}<a/>
+                <li/>
+                {% endfor %}
+            <ul/>
                 <li><a href="/signup">Sign Up</a></li>
                 <li><a href="/login">Login</a></li>
             </ul>
