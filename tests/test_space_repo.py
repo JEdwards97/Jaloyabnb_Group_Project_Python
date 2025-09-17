@@ -107,3 +107,25 @@ def test_delete_function_correctly_removes_space(db_connection):
         )
     ]
     assert result == expected
+
+"""
+When i call update, a space is updated in the database
+
+"""
+
+def test_update_function_correctly_updates_space(db_connection):
+    db_connection.seed("seeds/jaloya_seed.sql")
+    repository = SpaceRepository(db_connection)
+    space_to_update = repository.find(1)
+    space_to_update.name = "Updated Apartment Name"
+    space_to_update.description = "Updated description of the space"
+    space_to_update.price_per_night = Decimal("120.00")
+    space_to_update.available_from = date(2025, 12, 1)
+    space_to_update.available_until = date(2025, 12, 10)
+    repository.update(space_to_update)
+    updated_space = repository.find(1) 
+    assert updated_space.name == "Updated Apartment Name"
+    assert updated_space.description == "Updated description of the space"
+    assert updated_space.price_per_night == Decimal("120.00")
+    assert updated_space.available_from == date(2025, 12, 1)
+    assert updated_space.available_until == date(2025, 12, 10)
