@@ -5,12 +5,16 @@ from playwright.sync_api import Page, expect #type: ignore
 Render signup page on GET /signup
 """
 
-def test_get_sign_up_page(page, test_web_address):
+def test_get_sign_up_page(page, test_web_address, db_connection):
+    db_connection.seed('seeds/Jaloya_seed.sql')
+    
     page.goto(f"http://{test_web_address}/signup")
 
     page.fill("input[name='email']", "user@example.com")
-    page.fill("input[name='password']", "password")
-    
+    page.fill("input[name='password']", "password1@")
+    page.fill("input[name='name']", "name")
+    page.fill("input[name='dob']", "2000-10-10")
+    page.fill("input[name='phone']", '01234567890')
     page.click('button[type="submit"]')
 
     expect(page).to_have_url(f"http://{test_web_address}/")
@@ -18,19 +22,25 @@ def test_get_sign_up_page(page, test_web_address):
 """
 Return error when POST /signup with already registered email
 """
-def test_return_error_sign_up_already_registered(page, test_web_address):
+def test_return_error_sign_up_already_registered(page, test_web_address, db_connection):
+    db_connection.seed('seeds/Jaloya_seed.sql')
+    
     page.goto(f"http://{test_web_address}/signup")
 
     page.fill("input[name='email']", "user@example.com")
-    page.fill("input[name='password']", "password")
-    
+    page.fill("input[name='password']", "password1@")
+    page.fill("input[name='name']", "name")
+    page.fill("input[name='dob']", "2000-10-10")
+    page.fill("input[name='phone']", '01234567890')
     page.click('button[type="submit"]')
     
     page.goto(f"http://{test_web_address}/signup")
     
     page.fill("input[name='email']", "user@example.com")
-    page.fill("input[name='password']", "password")
-    
+    page.fill("input[name='password']", "password1@")
+    page.fill("input[name='name']", "name")
+    page.fill("input[name='dob']", "2000-10-10")
+    page.fill("input[name='phone']", '01234567890')
     page.click('button[type="submit"]')
     
     expect(page.locator("body")).to_have_text("Email already registered Login here"), 400
