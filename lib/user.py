@@ -1,4 +1,4 @@
-from passlib.hash import bcrypt
+import bcrypt
 from datetime import date, datetime
 import logging
 import re
@@ -29,7 +29,7 @@ class User:
         self.dob = dob
         self.phone = phone
         self.password_hash = password_hash
-    
+
     def __repr__(self) -> str:
         """
         String representation of User with ISO 8601 date standard
@@ -38,7 +38,7 @@ class User:
         if isinstance(dob, str):
             dob = datetime.strptime(dob, "%Y-%m-%d").date()
         return f"User({self.id}, {self.name}, {self.email}, {dob.strftime('%Y/%m/%d')}, {self.phone})"  
-    
+
     def __eq__(self, other) -> bool:
         """
         Compare with fields excluding password_hash
@@ -59,9 +59,10 @@ class User:
         Creates a new User instance from a raw password, hashing it automatically. Checks if password is valid.
         """
         cls.validate_password(raw_password)
-        hashed = bcrypt.hash(raw_password)
+        password_bytes = raw_password.encode("utf-8")  
+        hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
         return cls(id, name, email, dob, phone, hashed)
-    
+
     @staticmethod
     def validate_password(password: str):
         """
@@ -87,7 +88,7 @@ class User:
             logging.error("Validation failed: Password must contain a number")
             raise ValidationError("Password must contain a number")
         return True
-    
+
     def check_password(self, password) -> bool:
         """
         Verifies a plain-text password against the stored hashed password.
@@ -98,7 +99,7 @@ class User:
         Returns:
             bool: True if the password matches, False otherwise.
         """
-        return bcrypt.verify(password, self.password_hash)
+        return bcrypt.checkpw(password.encode("utf-8"), self.password_hash)
 
 
     def is_valid_name(self) -> bool:
