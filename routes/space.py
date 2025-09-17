@@ -1,19 +1,21 @@
 from lib.database_connection import get_flask_database_connection
-from flask import render_template, request, redirect
+from flask import render_template, request, redirect, url_for
 from lib.space_repository import SpaceRepository
 from lib.space import Space
+from lib.user_repository import UserRepository
+from flask_login import login_required, current_user
 
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
     def get_homepage(): 
         return render_template('homepage.html')
 
-    @app.route('/my-spaces', methods=['GET'])
-    def get_my_spaces(): 
-        connection = get_flask_database_connection(app)
-        repository = SpaceRepository(connection)
-        spaces = repository.all()
-        return render_template('/my-spaces.html', spaces = spaces)
+    # @app.route('/my-spaces', methods=['GET'])
+    # def get_my_spaces(): 
+    #     connection = get_flask_database_connection(app)
+    #     repository = SpaceRepository(connection)
+    #     spaces = repository.all()
+    #     return render_template('/my-spaces.html', spaces = spaces)
     
     @app.route('/list-a-space', methods=['GET', 'POST'])
     def list_a_space():
@@ -31,9 +33,14 @@ def apply_space_routes(app):
         return render_template('list-a-space.html')
 
     @app.route('/my-spaces/<int:id>', methods=['GET'])
+    @login_required
     def get_space(id): 
+        if id != int(current_user.id):
+            return redirect(url_for("home"))
+
         connection = get_flask_database_connection(app)
         repository = SpaceRepository(connection)
-        space = repository.find(id)
-        return render_template('space-listing.html', space = space)
-        
+    
+        user_spaces = repository.all_user(id)
+        print(user_spaces)
+        return render_template('space-listing.html', space=user_spaces)
