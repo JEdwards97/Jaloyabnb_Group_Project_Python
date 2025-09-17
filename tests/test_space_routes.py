@@ -1,4 +1,5 @@
 from playwright.sync_api import Page, expect
+import pytest 
 
 
 
@@ -22,17 +23,11 @@ def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
         "Available from: 2026-03-22 until 2026-03-28"
     )
 
-
-# ================================
-# Test suite for MakersBnB routes
-# ================================
-
-# ---------- Homepage route ----------
-# GET /homepage
-# - should return 200
-# - should render homepage.html (look for some content from the template)
-
 # ---------- My Spaces route ----------
+
+def test_get_my_spaces_route(web_client, mock):
+    response = web_client.get('/my-spaces')
+    assert response.status_code == 200 
 # GET /my-spaces
 # - should return 200
 # - should render my-spaces.html
