@@ -247,7 +247,7 @@ def test_user_is_invalid_password_no_at_char():
         User.create(id=1, name="Charlie", dob=date(1990,5,1),
                     email="charlie@example.com", phone="1234567890", raw_password="mypassword1")
     
-    assert str(exc_info.value) == "Password must contain '@'"
+    assert str(exc_info.value) == "Password must contain at least one special character"
 
 """
 Invalid user: password doesn't contain a number
