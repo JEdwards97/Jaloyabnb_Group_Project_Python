@@ -5,7 +5,7 @@ from lib.space import Space
 from lib.user_repository import UserRepository
 from flask_login import login_required, current_user
 from datetime import date, datetime
-from decimal import Decimal 
+from decimal import Decimal
 
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
@@ -13,6 +13,7 @@ def apply_space_routes(app):
         return render_template('homepage.html')
     
     @app.route('/list-a-space', methods=['GET', 'POST'])
+    @login_required
     def list_a_space():
         user_id = current_user.id
         connection = get_flask_database_connection(app)
@@ -38,6 +39,7 @@ def apply_space_routes(app):
         return render_template('list-a-space.html', user=current_user)
     
     @app.route('/edit-space/<int:id>', methods=['GET', 'POST'])
+    @login_required
     def edit_space(id):
         user_id = current_user.id
         connection = get_flask_database_connection(app)
@@ -93,6 +95,7 @@ def apply_space_routes(app):
         return render_template('space-listing.html', space=user_space, user=current_user)
     
     @app.route('/book-space/<int:id>', methods=['GET'])
+    @login_required
     def get_all_spaces(id): 
         connection = get_flask_database_connection(app)
         repository = SpaceRepository(connection)
