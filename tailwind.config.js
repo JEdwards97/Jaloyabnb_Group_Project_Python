@@ -2,7 +2,11 @@
 module.exports = {
     content: ["templates/*.html"],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        brand: '#FC814A',
+      },
+    },
   },
   plugins: [],
 }
