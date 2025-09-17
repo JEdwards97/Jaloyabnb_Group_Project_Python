@@ -35,7 +35,7 @@ def apply_space_routes(app):
             new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date, user_id)
             repository.create(new_space)
             return redirect(f'/my-spaces/{user_id}')
-        return render_template('list-a-space.html')
+        return render_template('list-a-space.html', user=current_user)
     
     @app.route('/edit-space/<int:id>', methods=['GET', 'POST'])
     def edit_space(id):
@@ -66,7 +66,7 @@ def apply_space_routes(app):
             updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
             repository.update(updated_space)
             return redirect(f'/my-spaces/{user_id}')
-        return render_template('edit-space.html', space = space)
+        return render_template('edit-space.html', space = space, user=current_user)
 
     @app.route('/my-spaces/<int:id>', methods=['GET'])
     @login_required
@@ -78,7 +78,7 @@ def apply_space_routes(app):
         repository = SpaceRepository(connection)
     
         user_spaces = repository.all_user(id)
-        return render_template('my-spaces.html', spaces=user_spaces)
+        return render_template('my-spaces.html', spaces=user_spaces, user=current_user)
 
     @app.route('/my-spaces/<int:id>/<int:space_id>', methods=['GET'])
     @login_required
@@ -90,7 +90,7 @@ def apply_space_routes(app):
         repository = SpaceRepository(connection)
     
         user_space = repository.find(space_id)
-        return render_template('space-listing.html', space=user_space)
+        return render_template('space-listing.html', space=user_space, user=current_user)
     
     @app.route('/book-space/<int:id>', methods=['GET'])
     def get_all_spaces(id): 
