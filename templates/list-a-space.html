@@ -1,45 +1,85 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>MakersBnB</title>
-        <link rel="stylesheet" href="/static/style.css" >
-    </head>
-    <body>
-        <p>List a space</p>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List a Space - Jaloya</title>
+    <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800">
+    <!-- Header -->
+    <header class="bg-white shadow">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600">Jaloya BnB</h1>
+            <nav>
+                <ul class="flex space-x-4">
+                    <li><a href="{{ url_for('home') }}" class="text-gray-700 hover:text-blue-600">Home</a></li>
+                    <li><a href="/my-spaces" class="text-gray-700 hover:text-blue-600">My Spaces</a></li>
+                    <li><a href="/my-bookings" class="text-gray-700 hover:text-blue-600">My Bookings</a></li>
+                    <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
 
-        <form action="/list-a-space" method="POST">
-        <p> 
-            <label for="name"> Space name </label>
-            <br> 
-            <input type="text" name="name" id="name" required>
-        </p> 
+    <!-- Main -->
+    <main class="container mx-auto px-4 py-10 max-w-2xl">
+        <div class="bg-white shadow-lg rounded-2xl p-8">
+            <h2 class="text-3xl font-bold mb-6 text-center text-blue-600">List a Space</h2>
 
-        <p> 
-            <label for="description"> Space Description </label>
-            <br> 
-            <input type="text" name="description" id="description" required>
-        </p> 
+            <form action="/list-a-space" method="POST" class="space-y-6">
+                <!-- Space Name -->
+                <div>
+                    <label for="name" class="block text-gray-700 font-medium mb-2">Space Name</label>
+                    <input type="text" name="name" id="name" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
 
-        <p> 
-            <label for="price_per_night"> Price per night </label>
-            <br> 
-            <span> £ </span> <input type="number" name="price_per_night" id="price_per_night" required>
-        </p> 
-        
-        <p> 
-            <label for="available_from"> Available from </label>
-            <br> 
-            <input type="date" name="available_from" id="available_from" required>
-        </p> 
-        <p> 
-            <label for="available_until"> Available until </label>
-            <br> 
-            <input type="date" name="available_until" id="available_until" required>
-        </p> 
-        <p>
-            <input type="submit" value ="List Space">
-        </p>
-        </form>
-    </body>
+                <!-- Description -->
+                <div>
+                    <label for="description" class="block text-gray-700 font-medium mb-2">Space Description</label>
+                    <textarea name="description" id="description" rows="4" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                </div>
+
+                <!-- Price -->
+                <div>
+                    <label for="price_per_night" class="block text-gray-700 font-medium mb-2">Price per Night (£)</label>
+                    <input type="number" name="price_per_night" id="price_per_night" min="1" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <!-- Available Dates -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="available_from" class="block text-gray-700 font-medium mb-2">Available From</label>
+                        <input type="date" name="available_from" id="available_from" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="available_until" class="block text-gray-700 font-medium mb-2">Available Until</label>
+                        <input type="date" name="available_until" id="available_until" required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div>
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
+                        List Space
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white shadow mt-10">
+        <div class="container mx-auto px-4 py-4 text-center text-gray-500 text-sm">
+            &copy; 2025 Jaloya. All rights reserved.
+        </div>
+    </footer>
+</body>
 </html>
-
