@@ -11,7 +11,7 @@ login_manager.init_app(app)
 
 @app.route('/')
 def home():
-    print(users)
+
     return render_template('home.html', user=current_user if current_user.is_authenticated else None)
 
 @app.errorhandler(404)
@@ -19,8 +19,7 @@ def page_not_found(e):
     return render_template('404.html'), 404
 
 from routes.user import apply_user_routes
-users = {}
-apply_user_routes(app, login_manager, users)
+apply_user_routes(app, login_manager)
 
 from routes.space import apply_space_routes
 apply_space_routes(app)
