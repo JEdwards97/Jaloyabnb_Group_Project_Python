@@ -1,84 +1,40 @@
 <!DOCTYPE html>
-<!-- <html>
-    <head>
-        <title>MakersBnB</title>
-        <link rel="stylesheet" href="/static/style.css" >
-    </head>
-    <body>
-        <p>List a space</p>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <ul>
-                {% for category, message in messages %}
-                    <li class="{{ category }}">{{ message }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-        {% endwith %}
-
-        
-        <form action="/list-a-space" method="POST">
-        <p> 
-            <label for="name"> Space name </label>
-            <br> 
-            <input type="text" name="name" id="name" required>
-        </p> 
-
-        <p> 
-            <label for="description"> Space Description </label>
-            <br> 
-            <input type="text" name="description" id="description" required>
-        </p> 
-
-        <p> 
-            <label for="price_per_night"> Price per night </label>
-            <br> 
-            <span> £ </span> <input type="number" name="price_per_night" id="price_per_night" required>
-        </p> 
-        
-        <p> 
-            <label for="available_from"> Available from </label>
-            <br> 
-            <input type="date" name="available_from" id="available_from" required>
-        </p> 
-        <p> 
-            <label for="available_until"> Available until </label>
-            <br> 
-            <input type="date" name="available_until" id="available_until" required>
-        </p> 
-        <script> 
-            const today = new Date().toISOString().split("T")[0];
-            document.getElementById("available_from").setAttribute('min', today);
-            document.getElementById("available_until").setAttribute("min", today);
-        </script>
-        <p>
-            <input type="submit" value ="List Space">
-        </p>
-        </form>
-    </body>-->
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>List a Space - Jaloya</title>
-    <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jaloya BnB</title>
+  <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
 </head>
-<body class="bg-gray-50 font-sans text-gray-800">
-    <!-- Header -->
-    <header class="bg-white shadow">
-        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold text-brand">Jaloya BnB</h1>
-            <nav>
-                <ul class="flex space-x-4">
-                    <li><a href="{{ url_for('home') }}" class="text-gray-700 hover:text-brand">Home</a></li>
-                    <li><a href="/my-spaces" class="text-gray-700 hover:text-brand">My Spaces</a></li>
-                    <li><a href="/my-bookings" class="text-gray-700 hover:text-brand">My Bookings</a></li>
-                    <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-
+<body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
+  <!-- Header -->
+  <header class="bg-white shadow sticky top-0 z-50">
+    <div class="container mx-auto px-3 py-3 flex justify-between items-center">
+        <a href="{{ url_for('home') }}" class="flex items-center space-x-2">
+            <img 
+                src="{{ url_for('static', filename='images/jaloya.png') }}" 
+                alt="Jaloya BnB Logo" 
+                style="height: 60px; width: auto;"
+            />
+            <span class="sr-only">Jaloya BnB</span>
+        </a>
+      <nav>
+        {% if user %}
+          <ul class="flex space-x-4">
+            <li><a href="/list-a-space" class="text-gray-700 hover:text-hover-brand">List Space</a></li>
+            <li><a href="/my-bookings" class="text-gray-700 hover:text-hover-brand">My Bookings</a></li>
+            <li><a href="/my-spaces/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Spaces</a></li>
+            <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
+          </ul>
+        {% else %}
+          <ul class="flex space-x-4">
+            <li><a href="/signup" class="text-gray-700 hover:text-brand">Sign Up</a></li>
+            <li><a href="/login" class="text-gray-700 hover:text-brand">Login</a></li>
+          </ul>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
     <!-- Main -->
     <main class="container mx-auto px-4 py-10 max-w-2xl">
         <div class="bg-white shadow-lg rounded-2xl p-8">
