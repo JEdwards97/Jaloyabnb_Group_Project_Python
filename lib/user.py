@@ -53,16 +53,6 @@ class User:
             self.phone == other.phone
         )
 
-    @classmethod
-    def create(cls, id: int, name: str, email: str, dob: date, phone: str, raw_password: str) -> "User":
-        """
-        Creates a new User instance from a raw password, hashing it automatically. Checks if password is valid.
-        """
-        cls.validate_password(raw_password)
-        password_bytes = raw_password.encode("utf-8")  
-        hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
-        return cls(id, name, email, dob, phone, hashed)
-
     @staticmethod
     def validate_password(password: str):
         """
@@ -107,19 +97,19 @@ class User:
         return bcrypt.checkpw(password.encode("utf-8"), self.password_hash)
 
 
-    def is_valid_name(self) -> bool:
+    def is_valid_name(name) -> bool:
         """
         Validates the user's name.
         
         Raises:
             ValidationError: If the name is empty.
         """
-        if not self.name:
+        if not name:
             logging.error("Validation failed: Name cannot be empty")
             raise ValidationError("Name cannot be empty")
         return True
     
-    def is_valid_email(self) -> bool:
+    def is_valid_email(email) -> bool:
         """
         Validates the user's email
         
@@ -127,16 +117,17 @@ class User:
             ValidationError: If the email fails the regex match.
         """
         EMAIL_REGEX = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
-        if re.match(EMAIL_REGEX, self.email) is None:
+        if re.match(EMAIL_REGEX, email) is None:
             logging.error("Validation failed: invalid email")
             raise ValidationError("Email is invalid")
         return True
     
-    def is_valid_dob(self) -> bool:
+    def is_valid_dob(dob) -> bool:
         """
         Verifies that the user's DOB:
         - Not in the future
         - Not before 1900
+        - User is 18 or over
         
         Raises:
             ValidationError: If the DOB doesn't match the criteria.
@@ -144,28 +135,43 @@ class User:
         today = date.today()
         min_date = date(1900, 1, 1)
         max_date = today
+        eighteenth_birthday = dob.replace(year=dob.year + 18)
 
-        if self.dob < min_date or self.dob > max_date:
-            logging.error(f"Validation failed: DOB {self.dob} not in valid range")
+        if dob < min_date or dob > max_date:
+            logging.error(f"Validation failed: DOB {dob} not in valid range")
             raise ValidationError("DOB is not in a valid range")
+        if today < eighteenth_birthday:
+            logging.error(f"Validation failed: user with DOB {dob} is not 18 or older")
+            raise ValidationError("You must be 18 or older to sign up.")
         return True
     
-    def is_valid_phone(self) -> bool:
+    def is_valid_phone(phone) -> bool:
         """
         Checks if the phone is valid.
         
         Raises:
             ValidationError: If the phone is empty.
         """
-        if not self.phone:
+        if not phone:
             logging.error("Validation failed: Phone cannot be empty")
             raise ValidationError("Phone cannot be empty")
         return True
     
-    def is_valid(self):
+    def is_valid(self, name, email, dob, phone):
         """
         Calls validation methods to verify attributes (except password)
 
         """
-        if (self.is_valid_name() and self.is_valid_email() and self.is_valid_dob() and self.is_valid_phone()):
+        if (self.is_valid_name(name) and self.is_valid_email(email) and self.is_valid_dob(dob) and self.is_valid_phone(phone)):
             return True
+    
+    @classmethod
+    def create(cls, id: int, name: str, email: str, dob: date, phone: str, raw_password: str) -> "User":
+        """
+        Creates a new User instance from a raw password, hashing it automatically. Checks if password is valid.
+        """
+        cls.is_valid(cls, name, email, dob, phone)
+        cls.validate_password(raw_password)
+        password_bytes = raw_password.encode("utf-8")  
+        hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+        return cls(id, name, email, dob, phone, hashed)
