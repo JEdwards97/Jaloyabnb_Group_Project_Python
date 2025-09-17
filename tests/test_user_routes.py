@@ -6,7 +6,7 @@ Render signup page on GET /signup
 """
 
 def test_get_sign_up_page(page, test_web_address, db_connection):
-    db_connection.seed('seeds/Jaloya_seed.sql')
+    db_connection.seed('seeds/jaloya_seed.sql')
     
     page.goto(f"http://{test_web_address}/signup")
 
@@ -23,7 +23,7 @@ def test_get_sign_up_page(page, test_web_address, db_connection):
 Return error when POST /signup with already registered email
 """
 def test_return_error_sign_up_already_registered(page, test_web_address, db_connection):
-    db_connection.seed('seeds/Jaloya_seed.sql')
+    db_connection.seed('seeds/jaloya_seed.sql')
     
     page.goto(f"http://{test_web_address}/signup")
 
