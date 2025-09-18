@@ -28,6 +28,9 @@ apply_user_routes(app, login_manager)
 from routes.space import apply_space_routes
 apply_space_routes(app)
 
+from routes.booking import apply_booking_routes
+apply_booking_routes(app)
+
 if __name__ == '__main__':
     app.run(debug=True, port=int(os.environ.get('PORT', 5001)))
 

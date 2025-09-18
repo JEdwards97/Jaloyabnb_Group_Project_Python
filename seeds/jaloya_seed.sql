@@ -38,7 +38,8 @@ CREATE TABLE bookings (
     id SERIAL PRIMARY KEY,
     space_id INTEGER, CONSTRAINT fk_space FOREIGN KEY(space_id) REFERENCES spaces(id) ON DELETE CASCADE,
     user_id INTEGER, CONSTRAINT fk_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
-    booking_date DATE
+    booking_date DATE,
+    is_confirmed BOOLEAN
 );
 
 
@@ -50,6 +51,6 @@ INSERT INTO users (name, email, dob, phone, password_hash) VALUES ('Lorik', 'lha
 INSERT INTO spaces (name,description, price, available_from, available_until, user_id) VALUES ('2 bedroom cottage', 'nice 2 bedroom cottage', 125.00, '2025-09-19', '2025-09-21', 1);
 INSERT INTO spaces (name,description, price, available_from, available_until, user_id) VALUES ('1 bedroom apartment', 'nice 1 bedroom apartment', 85.00, '2025-10-11', '2025-10-15', 1);
 
-INSERT INTO bookings (space_id, user_id, booking_date) VALUES (2, 1, '2025-09-20');
-INSERT INTO bookings (space_id, user_id, booking_date) VALUES (2, 3, '2025-09-21');
+INSERT INTO bookings (space_id, user_id, booking_date, is_confirmed) VALUES (2, 1, '2025-09-20', False);
+INSERT INTO bookings (space_id, user_id, booking_date, is_confirmed) VALUES (2, 3, '2025-09-21', False);
 

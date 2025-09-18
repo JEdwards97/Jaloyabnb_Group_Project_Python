@@ -1,7 +1,9 @@
 from lib.database_connection import get_flask_database_connection
 from flask import render_template, request, redirect, url_for, flash, url_for
 from lib.space_repository import SpaceRepository
+from lib.user_repository import UserRepository
 from lib.space import Space
+from lib.booking_repository import *
 from lib.user_repository import UserRepository
 from flask_login import login_required, current_user
 from datetime import date, datetime
@@ -88,12 +90,50 @@ def apply_space_routes(app):
     def get_a_space(id, space_id): 
         if id != int(current_user.id):
             return redirect(url_for("home"))
+
+        connection = get_flask_database_connection(app)
+        space_repo = SpaceRepository(connection)
+        booking_repo = BookingRepository(connection)
+        user_repo = UserRepository(connection)
+        
+        space_bookings = booking_repo.all_space(space_id) 
+        user_space = space_repo.find(space_id)
+        
+        bookings = booking_repo.all_space(space_id)
+        bookings_with_users = []
+        for booking in bookings:
+            user = user_repo.find(booking.user_id)
+            bookings_with_users.append((booking, user)) 
+
+        return render_template('space-listing.html', space=user_space, bookings=bookings_with_users)
+
+    
+    @app.route('/my-spaces/<int:id>/<int:space_id>', methods=['POST'])
+    @login_required
+    def confirm_a_booking(id, space_id): 
+        if id != int(current_user.id):
+            return redirect(url_for("home"))
+        
+        booking_id = int(request.form.get('booking_id'))
         
         connection = get_flask_database_connection(app)
-        repository = SpaceRepository(connection)
-    
-        user_space = repository.find(space_id)
-        return render_template('space-listing.html', space=user_space)
+        booking_repo = BookingRepository(connection)
+        user_repo = UserRepository(connection)
+        space_repo = SpaceRepository(connection)
+        
+        booking = booking_repo.find(booking_id)
+        booking_repo.confirm(booking)
+        
+        user_space = space_repo.find(space_id)
+        space_bookings = booking_repo.all_space(space_id)
+        
+        bookings_with_users = []
+        for b in space_bookings:
+            booking_user = user_repo.find(b.user_id)
+            bookings_with_users.append((b, booking_user))
+        
+        return render_template('space-listing.html', space=user_space, bookings=bookings_with_users)
+
     
     @app.route('/book-space/<int:id>', methods=['GET'])
     @login_required
