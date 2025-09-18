@@ -29,10 +29,10 @@ def apply_space_routes(app):
             today = date.today()
             if available_from_date < today or available_until_date < today: 
                 flash("Dates cannot be in the past.", "error")
-                return render_template('list-a-space.html')
+                return render_template('list-a-space.html', user = current_user)
             if available_from_date > available_until_date: 
                 flash("'Available from' date cannot be after 'Available until' date.", "error")
-                return render_template('list-a-space.html')
+                return render_template('list-a-space.html', user = current_user)
             new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date, user_id)
             repository.create(new_space)
             return redirect(f'/my-spaces/{user_id}')
@@ -69,7 +69,7 @@ def apply_space_routes(app):
             repository.update(updated_space)
             return redirect(f'/my-spaces/{user_id}')
         return render_template('edit-space.html', space = space, user=current_user)
-
+    
     @app.route('/my-spaces/<int:id>', methods=['GET'])
     @login_required
     def get_my_spaces(id): 
@@ -80,7 +80,8 @@ def apply_space_routes(app):
         repository = SpaceRepository(connection)
     
         user_spaces = repository.all_user(id)
-        return render_template('my-spaces.html', spaces=user_spaces, user=current_user)
+        return render_template('my-spaces.html', spaces=user_spaces)
+
 
     @app.route('/my-spaces/<int:id>/<int:space_id>', methods=['GET'])
     @login_required
@@ -92,7 +93,7 @@ def apply_space_routes(app):
         repository = SpaceRepository(connection)
     
         user_space = repository.find(space_id)
-        return render_template('space-listing.html', space=user_space, user=current_user)
+        return render_template('space-listing.html', space=user_space)
     
     @app.route('/book-space/<int:id>', methods=['GET'])
     @login_required
