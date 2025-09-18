@@ -10,7 +10,7 @@
             <p>Welcome, {{ user.name }}!</p>
             <ul>
                 <li><a href="/list-a-space">List Space</a></li>
-                <li><a href="/my-bookings">My Bookings</a></li>
+                <li><a href="/my-bookings/{{ user.id }}">My Bookings</a></li>
                 <li><a href="/my-spaces/{{ user.id }}">My Spaces</a></li>
                 <li><a href="{{ url_for('logout') }}">Logout</a></li>
             </ul>

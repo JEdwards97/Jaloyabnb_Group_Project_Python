@@ -14,7 +14,20 @@
                 <li><p>£{{space.price_per_night}} per night</p></li>
                 <li><p>Available from: {{space.available_from}} until {{space.available_until}}</p></li>
             </ul>
-        <button> <a href ="/"> Book </a> </button>
 
+            <p>
+                <form action="/book-space/{{ space.id }}" method="POST">
+            <input type="date" name="booking_date" id="booking_date" min="{{ space.available_from }}" max="{{ space.available_until }}" required>
+
+        <button type="submit" >Book</button>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <ul>
+                    {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+            </ul>
+                {% endif %}
+            {% endwith %}
     </body>
 </html>
