@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>MakersBnB</title>
+        <link rel="stylesheet" href="/static/style.css" >
+    </head>
+    <body>
+        <p>Your Booking</p>
+
+        <p> <a href ="/my-bookings/{{ booking.user_id }}"> Back </a> </p>
+
+
+            <ul class="t-space-container">
+                <li><h1> {{ space.name }} </l1> </h1> 
+                <li><h1> {{ space.price_per_night }} </l1> </h1> 
+                <li><h1>{{booking.booking_date}}</h1></li>
+            </ul>
+
+
+    <form action="{{ url_for('delete_a_booking', user_id=booking.user_id, booking_id=booking.id) }}" method="POST">
+        <button type="submit">Delete Booking</button>
+    </form>
+
+    </body>
+</html>
