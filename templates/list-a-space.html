@@ -39,8 +39,20 @@
     <main class="container mx-auto px-4 py-10 max-w-2xl">
         <div class="bg-white shadow-lg rounded-2xl p-8">
             <h2 class="text-3xl font-bold mb-6 text-center text-brand">List a Space</h2>
-
-            <form action="/list-a-space" method="POST" class="space-y-6">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="mb-4">
+                  {% for category, message in messages %}
+                    <div class="p-4 rounded-lg 
+                                {% if category == 'error' %} bg-red-100 text-red-700 border border-red-300 
+                                {% else %} bg-gray-100 text-gray-700 {% endif %}">
+                      {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+            <form action="{{ url_for('list_a_space') }}" method="POST" class="space-y-6">
                 <!-- Space Name -->
                 <div>
                     <label for="name" class="block text-gray-700 font-medium mb-2">Space Name</label>
