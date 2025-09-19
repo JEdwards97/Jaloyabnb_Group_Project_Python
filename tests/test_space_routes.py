@@ -103,4 +103,5 @@ def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
     space_card = page.locator(".bg-white.rounded-2xl.shadow-md")  # Tailwind card class
     expect(space_card).to_contain_text("Beautiful relaxing space edited")
     expect(space_card).to_contain_text("A nice big relaxing space to vibe edited")
+    expect(space_card).to_contain_text("Sheffield")
     expect(space_card).to_contain_text("£76.00")

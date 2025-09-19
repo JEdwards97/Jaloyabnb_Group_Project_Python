@@ -35,6 +35,7 @@
           <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-xl transition">
             <h3 class="text-xl font-semibold mb-2">{{ space.name }}</h3>
             <p class="text-gray-600 mb-4">{{ space.description | truncate(100) }}</p>
+            <p class="text-gray-600 mb-4">{{ space.location }}</p>
             <p class="text-gray-700 font-medium mb-4">£{{ space.price_per_night }} <span class="text-sm text-gray-500">/ night</span></p>
             <a href="/my-spaces/{{ space.user_id }}/{{ space.id }}" 
                class="block bg-brand text-white text-center py-2 rounded-lg hover:bg-orange-600 transition">

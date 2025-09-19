@@ -64,6 +64,7 @@ def apply_space_routes(app):
                 price,
                 space.available_from,  # keep original date
                 space.available_until, # keep original date
+                location, 
                 user_id
             )
 
