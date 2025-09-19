@@ -6,7 +6,7 @@ from lib.space import Space
 from lib.booking_repository import *
 from lib.user_repository import UserRepository
 from flask_login import login_required, current_user
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 def apply_space_routes(app):    
@@ -16,6 +16,10 @@ def apply_space_routes(app):
         user_id = current_user.id
         connection = get_flask_database_connection(app)
         repository = SpaceRepository(connection)
+        today = date.today()
+        today_date = today.isoformat()
+        tomorrow = today + timedelta(days=1)
+        tomorrow_date = tomorrow.isoformat()  # 'YYYY-MM-DD' for tomorrow
         if request.method == 'POST':
             name = request.form.get('name')
             description = request.form.get('description')
@@ -25,7 +29,6 @@ def apply_space_routes(app):
             available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
             available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
             location = request.form.get('location')
-            today = date.today()
             if available_from_date < today or available_until_date < today: 
                 flash("Dates cannot be in the past.", "error")
                 return render_template('list-a-space.html', user = current_user)
@@ -35,7 +38,7 @@ def apply_space_routes(app):
             new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date, location, user_id)
             repository.create(new_space)
             return redirect(f'/my-spaces/{user_id}')
-        return render_template('list-a-space.html', user=current_user)
+        return render_template('list-a-space.html', user=current_user, today_date = today_date, tomorrow_date=tomorrow_date)
     
     @app.route('/edit-space/<int:id>', methods=['GET', 'POST'])
     @login_required

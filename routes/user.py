@@ -45,7 +45,8 @@ def apply_user_routes(app, login_manager):
             for user in repository.all():
                 print(user)
                 if email == user.email:
-                    return "Email already registered <a href='/login'>Login here</a>", 400
+                    flash("Email already registered", "error")
+                    return render_template("signup.html")
             
             try:
                 dob = datetime.strptime(dob_str, "%Y-%m-%d").date()

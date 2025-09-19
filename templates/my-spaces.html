@@ -35,7 +35,7 @@
           <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-xl transition">
             <h3 class="text-xl font-semibold mb-2">{{ space.name }}</h3>
             <p class="text-gray-600 mb-4">{{ space.description | truncate(100) }}</p>
-            <p class="text-gray-600 mb-4">{{ space.location }}</p>
+            <p class="text-gray-600 mb-4">{{ space.location}}</p>
             <p class="text-gray-700 font-medium mb-4">£{{ space.price_per_night }} <span class="text-sm text-gray-500">/ night</span></p>
             <a href="/my-spaces/{{ space.user_id }}/{{ space.id }}" 
                class="block bg-brand text-white text-center py-2 rounded-lg hover:bg-orange-600 transition">
@@ -48,6 +48,7 @@
       <p class="text-center text-gray-500">You haven’t listed any spaces yet.</p>
     {% endif %}
   </main>
+      <a href="{{ url_for('home') }}" class="text-brand hover:underline font-semibold text-center">Back to Home</a>
 
   <!-- Footer -->
   <footer class="bg-white shadow mt-auto">
