@@ -9,11 +9,7 @@ from flask_login import login_required, current_user
 from datetime import date, datetime
 from decimal import Decimal
 
-def apply_space_routes(app):
-    @app.route('/homepage', methods=['GET'])
-    def get_homepage(): 
-        return render_template('homepage.html')
-    
+def apply_space_routes(app):    
     @app.route('/list-a-space', methods=['GET', 'POST'])
     @login_required
     def list_a_space():
@@ -148,7 +144,14 @@ def apply_space_routes(app):
         connection = get_flask_database_connection(app)
         repository = SpaceRepository(connection)
         userRepo = UserRepository(connection)
+        bookingRepo = BookingRepository(connection)
+        
         space = repository.find(id)
         user = userRepo.find(space.user_id)
         
-        return render_template('book-space.html', space=space, user=user)
+        bookings_space = bookingRepo.all_space(id)
+        confirmed_bookings = [booking.booking_date for booking in bookings_space if booking.is_confirmed]
+    
+        disabled_dates = [booking_date.strftime("%Y-%m-%d") for booking_date in confirmed_bookings]
+    
+        return render_template('book-space.html', space=space, user=user, disabled_dates=disabled_dates)

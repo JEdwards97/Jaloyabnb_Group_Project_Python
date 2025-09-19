@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ space.name }} | Jaloya BnB</title>
   <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <style>
+  .flatpickr-day.selected {
+    background: #fc814a !important;
+    border-color: #fc814a !important;
+    color: #ffffff !important;
+  }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 </head>
 <body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
   <!-- Header -->
@@ -66,23 +75,21 @@
 
       <!-- Booking Form -->
       <form action="/book-space/{{ space.id }}" method="POST" class="space-y-4">
-        <div>
-          <label for="booking_date" class="block text-gray-700 font-medium mb-2">Choose Booking Date</label>
-          <input type="date" 
-                 name="booking_date" 
-                 id="booking_date" 
-                 min="{{ space.available_from }}" 
-                 max="{{ space.available_until }}" 
-                 required
-                 class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
-        </div>
+    <div>
+        <label for="booking_date" class="block text-gray-700 font-medium mb-2">Choose Booking Date</label>
+        <input type="text" 
+               name="booking_date" 
+               id="booking_date" 
+               placeholder="Select a date"
+               required
+               class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
+    </div>
 
-        <button type="submit"
-                class="w-full bg-brand text-white font-semibold py-3 rounded-lg shadow-md hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-brand transition">
-          Book Now
-        </button>
-      </form>
-
+    <button type="submit"
+            class="w-full bg-brand text-white font-semibold py-3 rounded-lg shadow-md hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-brand transition">
+        Book Now
+    </button>
+</form>
       <!-- Flash Messages -->
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -112,5 +119,22 @@
       &copy; 2025 Jaloya BnB. All rights reserved.
     </div>
   </footer>
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const disabledDates = {{ disabled_dates | default([]) | tojson | safe }};
+      
+      console.log('Disabled dates:', disabledDates);
+      console.log('Type check:', Array.isArray(disabledDates));
+
+      flatpickr("#booking_date", {
+          dateFormat: "Y-m-d",
+          minDate: "{{ space.available_from }}",
+          maxDate: "{{ space.available_until }}",
+          disable: disabledDates,
+          disableMobile: false,
+          theme: "light"
+      });
+  });
+  </script>
 </body>
 </html>

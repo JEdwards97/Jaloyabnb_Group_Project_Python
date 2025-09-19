@@ -10,6 +10,7 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)
 login_manager = flask_login.LoginManager()
 login_manager.init_app(app)
+login_manager.login_view = 'post_login'
 
 @app.route('/')
 def home():
