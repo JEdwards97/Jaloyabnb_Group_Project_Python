@@ -28,6 +28,7 @@ def apply_space_routes(app):
             available_until = request.form.get('available_until')
             available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
             available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
+            location = request.form.get('location')
             today = date.today()
             if available_from_date < today or available_until_date < today: 
                 flash("Dates cannot be in the past.", "error")
@@ -35,7 +36,7 @@ def apply_space_routes(app):
             if available_from_date > available_until_date: 
                 flash("'Available from' date cannot be after 'Available until' date.", "error")
                 return render_template('list-a-space.html', user = current_user)
-            new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date, user_id)
+            new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date, location, user_id)
             repository.create(new_space)
             return redirect(f'/my-spaces/{user_id}')
         return render_template('list-a-space.html', user=current_user)
@@ -57,17 +58,18 @@ def apply_space_routes(app):
             available_until = request.form.get('available_until')
             available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
             available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
+            location = request.form.get('location')
             price = Decimal(price_per_night)
             today = date.today()
             if available_from_date < today or available_until_date < today: 
                 flash("Dates cannot be in the past.", "error")
-                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
+                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, location, user_id)
                 return render_template('edit-space.html')
             if available_from_date > available_until_date: 
                 flash("'Available from' date cannot be after 'Available until' date.", "error")
-                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
+                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, location, user_id)
                 return render_template('edit-space.html')
-            updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
+            updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, location, user_id)
             repository.update(updated_space)
             return redirect(f'/my-spaces/{user_id}')
         return render_template('edit-space.html', space = space, user=current_user)
@@ -145,3 +147,4 @@ def apply_space_routes(app):
         user = userRepo.find(space.user_id)
         
         return render_template('book-space.html', space=space, user=user)
+    

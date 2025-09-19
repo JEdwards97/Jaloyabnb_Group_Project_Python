@@ -28,6 +28,8 @@ def test_list_a_new_space_adds_new_space(page: Page, test_web_address, db_connec
     page.fill("input#price_per_night", "75")
     page.fill("input#available_from", "2026-03-22")
     page.fill("input#available_until", "2026-03-28")
+    page.fill("input#location", "Sheffield")
+
     page.click("button[type='submit']")
 
     page.goto(f"http://{test_web_address}/my-spaces/4")
@@ -37,7 +39,8 @@ def test_list_a_new_space_adds_new_space(page: Page, test_web_address, db_connec
         "Beautiful relaxing space\n"
         "A nice big relaxing space to vibe\n"
         "£75.00 per night\n"
-        "Available from: 2026-03-22 until 2026-03-28"
+        "Available from: 2026-03-22 until 2026-03-28\n"
+        "Sheffield"
     )
 
 
@@ -54,6 +57,7 @@ def test_list_a_new_space_with_valid_until_date_before_from(page: Page, test_web
     page.fill("input#price_per_night", "75")
     page.fill("input#available_from", "2025-09-22")
     page.fill("input#available_until", "2025-09-20")
+    page.fill("input#location", "Sheffield")
     page.click("button[type='submit']")
 
     # Assert error message appears
@@ -75,6 +79,8 @@ def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
     page.fill("input#price_per_night", "75")
     page.fill("input#available_from", "2026-03-22")
     page.fill("input#available_until", "2026-03-28")
+    page.fill("input#location", "Sheffield")
+
     page.click("button[type='submit']")
 
     page.goto(f"http://{test_web_address}/my-spaces/4")
@@ -85,6 +91,8 @@ def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
     page.fill('input[name=price_per_night]', "76")
     page.fill('input[name=available_from]', "2026-03-23")
     page.fill('input[name=available_until]', "2026-03-29")
+    page.fill("input[name=location", "Sheffield")
+
     page.click('text=Update space') 
     page.click("text=Beautiful relaxing space edited") 
     spaces_tag = page.locator(".t-space-container")
@@ -92,7 +100,8 @@ def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
         "Beautiful relaxing space edited\n"
         "A nice big relaxing space to vibe edited\n"
         "£76.00 per night\n"
-        "Available from: 2026-03-23 until 2026-03-29"
+        "Available from: 2026-03-23 until 2026-03-29\n"
+        "Sheffield"
     )
 
     # Click the updated space container
