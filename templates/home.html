@@ -72,7 +72,7 @@
             <h4 class="text-xl font-semibold text-brand">{{ space.name }}</h4>
             <p class="text-gray-600 mb-2">{{ space.description }}</p>
             <p class="font-bold">£{{ space.price_per_night }} <span class="text-sm text-gray-500">/ night</span></p>
-            <p class="text-sm text-gray-500">Available {{ space.available_from }} – {{ space.available_until }}</p>
+            <p class="text-sm text-gray-500">Available {{ space.available_from.strftime("%B %d, %Y") }} – {{ space.available_until.strftime("%B %d, %Y") }}</p>
             <a href="book-space/{{ space.id }}" 
                class="inline-block mt-3 bg-brand text-white px-4 py-2 rounded-lg hover:bg-orange-600">
               View Details

@@ -22,7 +22,7 @@
         {% if user %}
           <ul class="flex space-x-4">
             <li><a href="/list-a-space" class="text-gray-700 hover:text-hover-brand">List Space</a></li>
-            <li><a href="/my-bookings" class="text-gray-700 hover:text-hover-brand">My Bookings</a></li>
+            <li><a href="/my-bookings/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Bookings</a></li>
             <li><a href="/my-spaces/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Spaces</a></li>
             <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
           </ul>
@@ -97,8 +97,12 @@
                     </button>
                 </div>
             </form>
+
+
         </div>
+
     </main>
+    <a href="{{ url_for('home') }}" class="text-brand hover:underline font-semibold text-center">Back to Home</a>
 
     <!-- Footer -->
     <footer class="bg-white shadow mt-10">
