@@ -5,10 +5,10 @@ from lib.space_repository import *
 from flask import request, redirect, render_template, url_for
 from datetime import datetime
 from lib.user_repository import UserRepository
-
 import json
 def apply_booking_routes(app):
     @app.route('/book-space/<int:space_id>', methods=['POST'])
+    @login_required
     def book_a_space(space_id):
         user_id = current_user.id
         connection = get_flask_database_connection(app)
@@ -17,7 +17,7 @@ def apply_booking_routes(app):
         bookings_space = repository.all_space(space_id)
         confirmed_bookings = [booking.booking_date for booking in bookings_space if booking.is_confirmed]
 
-        format_confirmed_bookings = [booking_date.strftime("%Y-%m-%d")  for booking_date in confirmed_bookings]
+        disabled_dates = [booking_date.strftime("%Y-%m-%d")  for booking_date in confirmed_bookings]
 
         booking_date = request.form.get('booking_date')
         try:
@@ -30,10 +30,10 @@ def apply_booking_routes(app):
 
         for booking in user_bookings:
             if booking.space_id == new_booking.space_id and booking.booking_date == new_booking.booking_date:
-                return 'You can only book one date per booking', 400
+                return f'You can only book one date per booking {disabled_dates}', 400
 
         repository.create(new_booking)
-        return redirect(url_for('get_my_bookings', user=current_user, id=user_id, disabled_dates=json.dumps(format_confirmed_bookings)))
+        return redirect(url_for('get_my_bookings', user=current_user, id=user_id, disabled_dates=disabled_dates))
 
     
     @app.route('/my-bookings/<int:id>', methods=['GET'])

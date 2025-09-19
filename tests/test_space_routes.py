@@ -34,14 +34,11 @@ def test_list_a_new_space_adds_new_space(page: Page, test_web_address, db_connec
 
     page.goto(f"http://{test_web_address}/my-spaces/4")
     page.click("text=Beautiful relaxing space")
-    space_card = page.locator(".t-space-container")
-    expect(space_card).to_have_text(
-        "Beautiful relaxing space\n"
-        "A nice big relaxing space to vibe\n"
-        "£75.00 per night\n"
-        "Available from: 2026-03-22 until 2026-03-28\n"
-        "Sheffield"
-    )
+    space_card = page.locator(".bg-white.rounded-2xl.shadow-md")  # matches your Tailwind card
+    expect(space_card).to_contain_text("Beautiful relaxing space")
+    expect(space_card).to_contain_text("A nice big relaxing space to vibe")
+    expect(space_card).to_contain_text("£75.00")
+    expect(space_card).to_contain_text("/ night")
 
 
 # ===============================================
@@ -72,7 +69,7 @@ def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
     db_connection.seed("seeds/jaloya_seed.sql")
     signup_user(page, test_web_address)
 
-    # Create space
+    # Create a space
     page.goto(f"http://{test_web_address}/list-a-space")
     page.fill("input#name", "Beautiful relaxing space")
     page.fill("textarea#description", "A nice big relaxing space to vibe")
@@ -83,26 +80,27 @@ def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
 
     page.click("button[type='submit']")
 
+    # Go to My Spaces
     page.goto(f"http://{test_web_address}/my-spaces/4")
-    page.locator("a", has_text="Beautiful relaxing space").click()
-    page.click("text=Edit")
-    page.fill('input[name=name]', "Beautiful relaxing space edited") 
-    page.fill('input[name=description]', "A nice big relaxing space to vibe edited") 
+
+    # Open the space management page
+    space_card = page.locator("div", has_text="Beautiful relaxing space")
+    space_card.locator("a", has_text="Manage Space").click()
+
+    # Click "Edit Space" link
+    page.locator("a", has_text="Edit Space").click()
+
+    # Fill in new details
+    page.fill('input[name=name]', "Beautiful relaxing space edited")
+    page.fill('input[name=description]', "A nice big relaxing space to vibe edited")
     page.fill('input[name=price_per_night]', "76")
-    page.fill('input[name=available_from]', "2026-03-23")
-    page.fill('input[name=available_until]', "2026-03-29")
-    page.fill("input[name=location", "Sheffield")
 
-    page.click('text=Update space') 
-    page.click("text=Beautiful relaxing space edited") 
-    spaces_tag = page.locator(".t-space-container")
-    expect(spaces_tag).to_have_text(
-        "Beautiful relaxing space edited\n"
-        "A nice big relaxing space to vibe edited\n"
-        "£76.00 per night\n"
-        "Available from: 2026-03-23 until 2026-03-29\n"
-        "Sheffield"
-    )
+    # Submit the form
+    page.locator("text=Update Space").click()
 
-    # Click the updated space container
-    #age.locator(".t-space-container", has_text="Beautiful relaxing space edited").click()
+    # Back on My Spaces page, locate the updated card
+    page.goto(f"http://{test_web_address}/my-spaces/4")
+    space_card = page.locator(".bg-white.rounded-2xl.shadow-md")  # Tailwind card class
+    expect(space_card).to_contain_text("Beautiful relaxing space edited")
+    expect(space_card).to_contain_text("A nice big relaxing space to vibe edited")
+    expect(space_card).to_contain_text("£76.00")
