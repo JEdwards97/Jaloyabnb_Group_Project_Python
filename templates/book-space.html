@@ -121,7 +121,7 @@
   </footer>
   <script>
   document.addEventListener('DOMContentLoaded', function() {
-      const disabledDates = {{ disabled_dates | default([]) | tojson | safe }};
+      const disabledDates = {{ disabled_dates | default([]) | tojson | safe }}; 
       
       console.log('Disabled dates:', disabledDates);
       console.log('Type check:', Array.isArray(disabledDates));
