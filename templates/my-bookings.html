@@ -1,24 +1,87 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>MakersBnB</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings - Jaloya BnB</title>
+  <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
 
-        <!--
-            Head to https://github.com/makersacademy/web-applications-in-python/blob/main/pills/loading_css_or_static_files.md
-            If you're wondering how the CSS file below is being loaded.
-        -->
-        <link rel="stylesheet" href="/static/style.css" >
-    </head>
-    <body>
-        <p>My Bookings</p>
+  <!-- Header -->
+  <header class="bg-white shadow sticky top-0 z-50">
+    <div class="container mx-auto px-3 py-3 flex justify-between items-center">
+      <a href="{{ url_for('home') }}" class="flex items-center space-x-2">
+        <img src="{{ url_for('static', filename='images/jaloya.png') }}" alt="Jaloya BnB Logo" style="height:60px;width:auto;">
+        <span class="sr-only">Jaloya BnB</span>
+      </a>
+      <nav>
+        {% if user %}
+          <ul class="flex space-x-4">
+            <li><a href="/list-a-space" class="text-gray-700 hover:text-hover-brand">List Space</a></li>
+            <li><a href="/my-bookings/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Bookings</a></li>
+            <li><a href="/my-spaces/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Spaces</a></li>
+            <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
+          </ul>
+        {% else %}
+          <ul class="flex space-x-4">
+            <li><a href="/signup" class="text-gray-700 hover:text-brand">Sign Up</a></li>
+            <li><a href="/login" class="text-gray-700 hover:text-brand">Login</a></li>
+          </ul>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
 
-        <div> 
-            {% for booking in bookings%}
-                <a href = "/my-bookings/{{ booking.user_id }}/{{ booking.id }}"> {{repository.find(booking.space_id).name}} - {{ booking.booking_date }}</a>
-                <br>
-            {% endfor %}
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mx-auto px-4 py-4">
+        {% for category, message in messages %}
+          <div class="p-4 rounded-lg mb-2
+                      {% if category == 'error' %} bg-red-100 text-red-700 border border-red-300
+                      {% elif category == 'success' %} bg-green-100 text-green-700 border border-green-300
+                      {% else %} bg-gray-100 text-gray-700 {% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
 
+  <!-- Main content -->
+  <main class="container mx-auto px-4 py-12 flex-grow">
+    <h2 class="text-3xl font-bold mb-6 text-center">My Bookings</h2>
+
+{% if bookings %}
+  <div class="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+    {% for booking in bookings %}
+      <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-xl transition">
+        <h3 class="text-xl font-semibold mb-2">{{ repository.find(booking.space_id).name }}</h3>
+        <p class="text-gray-600 mb-2">Date: {{ booking.booking_date.strftime("%B %d, %Y") }}</p>
+        <div class="flex justify-between mt-4">
+          <a href="/my-bookings/{{ booking.user_id }}/{{ booking.id }}" 
+             class="inline-block bg-brand text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+             View Details
+          </a>
         </div>
-        <p> <a href = '/'> Back </a> </p>
-    </body>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-center text-gray-500">You have no bookings yet.</p>
+{% endif %}
+
+    <div class="mt-6 text-center">
+      <a href="{{ url_for('home') }}" class="text-brand font-medium hover:underline">Back to Home</a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white shadow mt-auto">
+    <div class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+      &copy; 2025 Jaloya BnB. All rights reserved.
+    </div>
+  </footer>
+</body>
 </html>

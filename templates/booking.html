@@ -1,25 +1,90 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>MakersBnB</title>
-        <link rel="stylesheet" href="/static/style.css" >
-    </head>
-    <body>
-        <p>Your Booking</p>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking - {{ space.name }} - Jaloya BnB</title>
+  <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
 
-        <p> <a href ="/my-bookings/{{ booking.user_id }}"> Back </a> </p>
+  <!-- Header -->
+  <header class="bg-white shadow sticky top-0 z-50">
+    <div class="container mx-auto px-3 py-3 flex justify-between items-center">
+      <a href="{{ url_for('home') }}" class="flex items-center space-x-2">
+        <img src="{{ url_for('static', filename='images/jaloya.png') }}" alt="Jaloya BnB Logo" style="height:60px;width:auto;">
+        <span class="sr-only">Jaloya BnB</span>
+      </a>
+      <nav>
+        {% if user %}
+          <ul class="flex space-x-4">
+            <li><a href="/list-a-space" class="text-gray-700 hover:text-hover-brand">List Space</a></li>
+            <li><a href="/my-bookings/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Bookings</a></li>
+            <li><a href="/my-spaces/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Spaces</a></li>
+            <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
+          </ul>
+        {% else %}
+          <ul class="flex space-x-4">
+            <li><a href="/signup" class="text-gray-700 hover:text-brand">Sign Up</a></li>
+            <li><a href="/login" class="text-gray-700 hover:text-brand">Login</a></li>
+          </ul>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
 
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mx-auto px-4 py-4">
+        {% for category, message in messages %}
+          <div class="p-4 rounded-lg mb-2
+                      {% if category == 'error' %} bg-red-100 text-red-700 border border-red-300
+                      {% elif category == 'success' %} bg-green-100 text-green-700 border border-green-300
+                      {% else %} bg-gray-100 text-gray-700 {% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
 
-            <ul class="t-space-container">
-                <li><h1> {{ space.name }} </l1> </h1> 
-                <li><h1> {{ space.price_per_night }} </l1> </h1> 
-                <li><h1>{{booking.booking_date}}</h1></li>
-            </ul>
+  <!-- Main content -->
+  <main class="container mx-auto px-4 py-12 flex-grow max-w-2xl">
+    <h2 class="text-3xl font-bold mb-1 text-center">{{ space.name }}</h2>
+        <p class="text-gray-600 mb-4 italic text-center">Hosted by <span class="font-semibold">{{ user.name }} </span>({{ user.email }})</p>
+    <p class="text-lg mb-2">{{ space.description }}</p>
+    <p class="font-bold mb-2">£{{ space.price_per_night }} <span class="text-sm text-gray-500">/ night</span></p>
+    <p class="text-gray-700 mb-2"><strong>Booked Date:</strong> {{ booking.booking_date.strftime("%B %d, %Y") }}</p>
 
+    <!-- Booking Status -->
+    <p class="mb-4">
+    <span class="px-3 py-1 rounded-full text-sm font-semibold
+        {% if booking.is_confirmed %} bg-green-100 text-green-700 border border-green-300
+        {% else %} bg-yellow-100 text-yellow-700 border border-yellow-300 {% endif %}">
+        {% if booking.is_confirmed %}Confirmed{% else %}Unconfirmed{% endif %}
+    </span>
+    </p>
+    
+    <p class="text-sm text-gray-500 mb-6">Available {{ space.available_from.strftime("%B %d, %Y") }} – {{ space.available_until.strftime("%B %d, %Y") }}</p>
 
-    <form action="{{ url_for('delete_a_booking', user_id=booking.user_id, booking_id=booking.id) }}" method="POST">
-        <button type="submit">Delete Booking</button>
+    <!-- Delete Booking -->
+    <form action="{{ url_for('delete_a_booking', user_id=booking.user_id, booking_id=booking.id) }}" method="POST" class="flex justify-center mt-4">
+    <button type="submit" class="bg-red-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-red-600 transition-colors cursor-pointer">
+        Delete Booking
+    </button>
     </form>
 
-    </body>
+    <div class="mt-6 text-center">
+      <a href="/my-bookings/{{ logged_user.id }}" class="text-brand font-medium hover:underline">Back to My Bookings</a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white shadow mt-auto">
+    <div class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+      &copy; 2025 Jaloya BnB. All rights reserved.
+    </div>
+  </footer>
+</body>
 </html>
