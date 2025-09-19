@@ -39,6 +39,9 @@
   <!-- Hero Section -->
   <section class="bg-gradient-to-r from-brand to-[#fca17d] text-white py-20">
     <div class="container mx-auto px-4 text-center">
+      {% if user %}
+        <h1 class="text-1xl mb-4"> Welcome, {{user.name}} </h1>
+      {% endif %}
       <h2 class="text-4xl font-bold mb-4">Find your next stay with Jaloya</h2>
       <p class="text-lg mb-6">Book unique spaces from local hosts around the world.</p>
 
@@ -47,10 +50,10 @@
       <form action="/search" method="GET" class="max-w-3xl mx-auto flex flex-col md:flex-row gap-4 bg-white rounded-xl p-4 shadow-lg">
         <input type="text" name="location" placeholder="Where are you going?" 
                class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800">
-        <input type="date" name="check_in"
+        <!-- <input type="date" name="check_in"
                class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800">
         <input type="date" name="check_out"
-               class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800">
+               class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800"> -->
         <button type="submit" class="bg-brand text-white font-semibold px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors duration-200 cursor-pointer">
                 Search
         </button>

@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jaloya BnB</title>
   <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <style>
+  .flatpickr-day.selected {
+    background: #fc814a !important;
+    border-color: #fc814a !important;
+    color: #ffffff !important;
+  }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 </head>
 <body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
   <!-- Header -->
@@ -78,16 +87,23 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label for="available_from" class="block text-gray-700 font-medium mb-2">Available From</label>
-                        <input type="date" name="available_from" id="available_from" required
+                        <input type="text" name="available_from" id="available_from" required
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
                     </div>
 
                     <div>
                         <label for="available_until" class="block text-gray-700 font-medium mb-2">Available Until</label>
-                        <input type="date" name="available_until" id="available_until" required
+                        <input type="text" name="available_until" id="available_until" required
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
                     </div>
                 </div>
+                <!-- Location  -->
+                <div>
+                    <label for="name" class="block text-gray-700 font-medium mb-2">Location</label>
+                    <input type="text" name="location" id="location" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
+                </div>
+
 
                 <!-- Submit -->
                 <div>
@@ -110,5 +126,21 @@
             &copy; 2025 Jaloya BnB. All rights reserved.
         </div>
     </footer>
+    <script>
+  document.addEventListener('DOMContentLoaded', function() {
+      flatpickr("#available_from", {
+          dateFormat: "Y-m-d",
+          minDate: "{{ today_date }}",
+          disableMobile: false,
+          theme: "light"
+      });
+       flatpickr("#available_until", {
+          dateFormat: "Y-m-d",
+          minDate: "{{ tomorrow_date }}",
+          disableMobile: false,
+          theme: "light"
+      });
+  });
+  </script>
 </body>
 </html>

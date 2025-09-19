@@ -19,6 +19,16 @@ def home():
     spaces = repository.all()
     return render_template('home.html', spaces=spaces, user=current_user if current_user.is_authenticated else None)
 
+@app.route('/search', methods=['GET'])
+def search_spaces(): 
+    connection = get_flask_database_connection(app)
+    space_repo = SpaceRepository(connection)    
+    location = request.args.get('location')
+    searched_spaces = []
+    if location:
+        searched_spaces = space_repo.find_by_location(location)
+    return render_template('search.html', searched_spaces = searched_spaces)
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('404.html', user=current_user if current_user.is_authenticated else None), 404
