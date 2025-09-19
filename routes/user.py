@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for, request
+from flask import render_template, redirect, url_for, request, flash
 from flask_login import UserMixin, login_user, login_required, current_user, logout_user
 from lib.database_connection import get_flask_database_connection
 from lib.user_repository import UserRepository
@@ -26,6 +26,8 @@ def apply_user_routes(app, login_manager):
 
     @app.route("/signup", methods=["GET","POST"])
     def signup():
+        if current_user.is_authenticated:
+            return redirect(url_for("home"))  # already logged in → go home
         if request.method == 'POST':
             connection = get_flask_database_connection(app)
             repository = UserRepository(connection)
@@ -36,6 +38,10 @@ def apply_user_routes(app, login_manager):
             dob_str = request.form["dob"] 
             phone = request.form["phone"]
             
+            if not dob_str:
+                flash("Date of birth is required.", "error")
+                return render_template("signup.html")
+            
             for user in repository.all():
                 print(user)
                 if email == user.email:
@@ -43,9 +49,16 @@ def apply_user_routes(app, login_manager):
             
             try:
                 dob = datetime.strptime(dob_str, "%Y-%m-%d").date()
+            except ValueError:
+                flash("Invalid date format. Please use YYYY-MM-DD.", "error")
+                return render_template("signup.html")
+
+            try:
                 new_user = UserModel.create(None, name, email, dob, phone, password)
             except ValidationError as e:
-                return f"Invalid data: {str(e)}", 400
+                flash(str(e), "error")
+                return render_template("signup.html")
+
             
             repository.create(new_user)
             

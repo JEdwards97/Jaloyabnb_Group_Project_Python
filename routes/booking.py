@@ -4,6 +4,8 @@ from lib.booking_repository import *
 from lib.space_repository import *
 from flask import request, redirect, render_template, url_for
 from datetime import datetime
+from lib.user_repository import UserRepository
+
 import json
 def apply_booking_routes(app):
     @app.route('/book-space/<int:space_id>', methods=['POST'])
@@ -31,7 +33,7 @@ def apply_booking_routes(app):
                 return 'You can only book one date per booking', 400
 
         repository.create(new_booking)
-        return redirect(url_for('get_my_bookings', id=user_id, disabled_dates=json.dumps(format_confirmed_bookings)))
+        return redirect(url_for('get_my_bookings', user=current_user, id=user_id, disabled_dates=json.dumps(format_confirmed_bookings)))
 
     
     @app.route('/my-bookings/<int:id>', methods=['GET'])
@@ -44,7 +46,7 @@ def apply_booking_routes(app):
         repository = BookingRepository(connection)
         space_repository = SpaceRepository(connection)
         user_bookings = repository.all_user(id)
-        return render_template('my-bookings.html', bookings=user_bookings, repository=space_repository)
+        return render_template('my-bookings.html', user=current_user, bookings=user_bookings, repository=space_repository)
 
     @app.route('/my-bookings/<int:user_id>/<int:booking_id>', methods=['GET'])
     @login_required
@@ -55,8 +57,10 @@ def apply_booking_routes(app):
         repository = BookingRepository(connection)
         user_booking = repository.find(booking_id)
         space_repository = SpaceRepository(connection)
+        user_repository = UserRepository(connection)
         space = space_repository.find(user_booking.space_id)
-        return render_template('booking.html', booking = user_booking, space = space)
+        space_user = user_repository.find(space.user_id)
+        return render_template('booking.html', logged_user=current_user, user=space_user, booking = user_booking, space = space)
 
     @app.route('/my-bookings/<int:user_id>/<int:booking_id>/delete', methods=['POST'])
     @login_required
@@ -66,6 +70,6 @@ def apply_booking_routes(app):
         connection = get_flask_database_connection(app)
         repository = BookingRepository(connection)
         repository.delete(booking_id)
-        return redirect(url_for('get_my_bookings', id=user_id))
+        return redirect(url_for('get_my_bookings', user=current_user, id=user_id))
 
     

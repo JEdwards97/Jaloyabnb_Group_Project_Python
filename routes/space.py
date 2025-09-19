@@ -7,7 +7,7 @@ from lib.booking_repository import *
 from lib.user_repository import UserRepository
 from flask_login import login_required, current_user
 from datetime import date, datetime
-from decimal import Decimal 
+from decimal import Decimal
 
 def apply_space_routes(app):
     @app.route('/homepage', methods=['GET'])
@@ -15,6 +15,7 @@ def apply_space_routes(app):
         return render_template('homepage.html')
     
     @app.route('/list-a-space', methods=['GET', 'POST'])
+    @login_required
     def list_a_space():
         user_id = current_user.id
         connection = get_flask_database_connection(app)
@@ -30,16 +31,17 @@ def apply_space_routes(app):
             today = date.today()
             if available_from_date < today or available_until_date < today: 
                 flash("Dates cannot be in the past.", "error")
-                return render_template('list-a-space.html')
+                return render_template('list-a-space.html', user = current_user)
             if available_from_date > available_until_date: 
                 flash("'Available from' date cannot be after 'Available until' date.", "error")
-                return render_template('list-a-space.html')
+                return render_template('list-a-space.html', user = current_user)
             new_space = Space(None, name, description, price_per_night, available_from_date, available_until_date, user_id)
             repository.create(new_space)
             return redirect(f'/my-spaces/{user_id}')
-        return render_template('list-a-space.html')
+        return render_template('list-a-space.html', user=current_user)
     
     @app.route('/edit-space/<int:id>', methods=['GET', 'POST'])
+    @login_required
     def edit_space(id):
         user_id = current_user.id
         connection = get_flask_database_connection(app)
@@ -68,8 +70,8 @@ def apply_space_routes(app):
             updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
             repository.update(updated_space)
             return redirect(f'/my-spaces/{user_id}')
-        return render_template('edit-space.html', space = space)
-
+        return render_template('edit-space.html', space = space, user=current_user)
+    
     @app.route('/my-spaces/<int:id>', methods=['GET'])
     @login_required
     def get_my_spaces(id): 
@@ -81,6 +83,7 @@ def apply_space_routes(app):
     
         user_spaces = repository.all_user(id)
         return render_template('my-spaces.html', spaces=user_spaces)
+
 
     @app.route('/my-spaces/<int:id>/<int:space_id>', methods=['GET'])
     @login_required

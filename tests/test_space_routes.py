@@ -1,57 +1,39 @@
 from playwright.sync_api import Page, expect
 
-# GET /my-spaces
-#Should return code 200 and have my spaces text for the correct template 
-# FIXME:
-# def test_get_my_spaces_route(web_client):
-    
-#     response = web_client.get('/my-spaces/')
-#     assert response.status_code == 200 
-#     response.text == "My Spaces"
-
-# GET /list-a-space
-# Should return 200 and the form should show. 
-# FIXME:
-# def test_list_a_space(web_client):
-#     response = web_client.get('/list-a-space')
-#     assert response.status_code == 200
-#     expected_texts = [
-#         "List a space",
-#         "Space name",
-#         "Space Description",
-#         "Price per night",
-#         "Available from",
-#         "Available until"
-#     ]
-#     for text in expected_texts:
-#         assert text in response.text
-
-#Valid space gets checked 
-
-def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
-    db_connection.seed("seeds/jaloya_seed.sql")
-    # page.set_default_timeout(1000)
-    # Create a new user
+# ===============================================
+# Signup / User creation
+# ===============================================
+def signup_user(page: Page, test_web_address: str, email="user@example.com"):
+    """Helper to sign up a user and log in."""
     page.goto(f"http://{test_web_address}/signup")
-    page.fill("input[name='email']", "user@example.com")
-    page.fill("input[name='password']", "password1@")
-    page.fill("input[name='name']", "name")
-    page.fill("input[name='dob']", "2000-10-10")
-    page.fill("input[name='phone']", '01234567890')
-    page.click('button[type="submit"]')
-    
+    page.fill("input#email", email)
+    page.fill("input#password", "password1@")
+    page.fill("input#name", "Test User")
+    page.fill("input#dob", "2000-10-10")
+    page.fill("input#phone", "01234567890")
+    page.click("button[type='submit']")
+
+
+# ===============================================
+# List a new space successfully
+# ===============================================
+def test_list_a_new_space_adds_new_space(page: Page, test_web_address, db_connection):
+    db_connection.seed("seeds/jaloya_seed.sql")
+    signup_user(page, test_web_address)
+
     # List new space
-    page.goto(f"http://{test_web_address}/")
-    page.click("text=List Space")
-    page.fill('input[name=name]', "Beautiful relaxing space") 
-    page.fill('input[name=description]', "A nice big relaxing space to vibe") 
-    page.fill('input[name=price_per_night]', "75")
-    page.fill('input[name=available_from]', "2026-03-22")
-    page.fill('input[name=available_until]', "2026-03-28")
-    page.click('text=List space') 
-    page.click("text=Beautiful relaxing space") 
-    spaces_tag = page.locator(".t-space-container")
-    expect(spaces_tag).to_have_text(
+    page.goto(f"http://{test_web_address}/list-a-space")
+    page.fill("input#name", "Beautiful relaxing space")
+    page.fill("textarea#description", "A nice big relaxing space to vibe")
+    page.fill("input#price_per_night", "75")
+    page.fill("input#available_from", "2026-03-22")
+    page.fill("input#available_until", "2026-03-28")
+    page.click("button[type='submit']")
+
+    page.goto(f"http://{test_web_address}/my-spaces/4")
+    page.click("text=Beautiful relaxing space")
+    space_card = page.locator(".t-space-container")
+    expect(space_card).to_have_text(
         "Beautiful relaxing space\n"
         "A nice big relaxing space to vibe\n"
         "£75.00 per night\n"
@@ -59,68 +41,44 @@ def test_list_a_new_space_adds_new_space(page, test_web_address, db_connection):
     )
 
 
-def test_list_a_new_space_with_valid_until_date_before_from(page, test_web_address, db_connection):
+# ===============================================
+# Attempt to list a space with invalid dates
+# ===============================================
+def test_list_a_new_space_with_valid_until_date_before_from(page: Page, test_web_address, db_connection):
     db_connection.seed("seeds/jaloya_seed.sql")
-    page.set_default_timeout(1000)
-    # Create a new user
-    page.goto(f"http://{test_web_address}/signup")
-    page.fill("input[name='email']", "user@example.com")
-    page.fill("input[name='password']", "password1@")
-    page.fill("input[name='name']", "name")
-    page.fill("input[name='dob']", "2000-10-10")
-    page.fill("input[name='phone']", '01234567890')
-    page.click('button[type="submit"]')
-    # List new space
-    page.goto(f"http://{test_web_address}/")
-    page.click("text=List Space")
-    page.fill('input[name=name]', "Beautiful relaxing space") 
-    page.fill('input[name=description]', "A nice big relaxing space to vibe") 
-    page.fill('input[name=price_per_night]', "75")
-    page.fill('input[name=available_from]', "2025-09-22")
-    page.fill('input[name=available_until]', "2025-09-20")
-    page.click('text=List space') 
-    error = page.locator(".error")
-    expect(error).to_have_text(
-        "'Available from' date cannot be after 'Available until' date."
-    )
+    signup_user(page, test_web_address)
 
-# GET /my-spaces/<id>
-# FIXME:
-# def test_my_spaces(web_client):
-#     response = web_client.get('/my-spaces')
-#     assert response.status_code == 200
-#     expected_texts = [
-#         "My Spaces"
-#     ]
-#     for text in expected_texts:
-#         assert text in response.text
+    page.goto(f"http://{test_web_address}/list-a-space")
+    page.fill("input#name", "Beautiful relaxing space")
+    page.fill("textarea#description", "A nice big relaxing space to vibe")
+    page.fill("input#price_per_night", "75")
+    page.fill("input#available_from", "2025-09-22")
+    page.fill("input#available_until", "2025-09-20")
+    page.click("button[type='submit']")
+
+    # Assert error message appears
+    error_locator = page.locator(".p-4.rounded-lg.bg-red-100.text-red-700")
+    expect(error_locator).to_have_text("'Available from' date cannot be after 'Available until' date.")
 
 
-#Edit a space edits a current exisiting space. 
-def test_edit_space_updated_db(page, test_web_address, db_connection):
+# ===============================================
+# Edit an existing space
+# ===============================================
+def test_edit_space_updated_db(page: Page, test_web_address, db_connection):
     db_connection.seed("seeds/jaloya_seed.sql")
-    # page.set_default_timeout(1000)
-    page.goto(f"http://{test_web_address}/signup")
-    page.fill("input[name='email']", "user@example.com")
-    page.fill("input[name='password']", "password1@")
-    page.fill("input[name='name']", "name")
-    page.fill("input[name='dob']", "2000-10-10")
-    page.fill("input[name='phone']", '01234567890')
-    page.click('button[type="submit"]')
-    
-    page.goto(f"http://{test_web_address}/")
-    page.click("text=List Space")
-    page.fill('input[name=name]', "Beautiful relaxing space") 
-    page.fill('input[name=description]', "A nice big relaxing space to vibe") 
-    page.fill('input[name=price_per_night]', "75")
-    page.fill('input[name=available_from]', "2026-03-22")
-    page.fill('input[name=available_until]', "2026-03-28")
-    page.click('text=List space') 
-    
-    # List new space
-    page.goto(f"http://{test_web_address}/")
-    page.click("text=My Spaces")
-    page.click("text=Beautiful relaxing space")
+    signup_user(page, test_web_address)
+
+    # Create space
+    page.goto(f"http://{test_web_address}/list-a-space")
+    page.fill("input#name", "Beautiful relaxing space")
+    page.fill("textarea#description", "A nice big relaxing space to vibe")
+    page.fill("input#price_per_night", "75")
+    page.fill("input#available_from", "2026-03-22")
+    page.fill("input#available_until", "2026-03-28")
+    page.click("button[type='submit']")
+
+    page.goto(f"http://{test_web_address}/my-spaces/4")
+    page.locator("a", has_text="Beautiful relaxing space").click()
     page.click("text=Edit")
     page.fill('input[name=name]', "Beautiful relaxing space edited") 
     page.fill('input[name=description]', "A nice big relaxing space to vibe edited") 
@@ -136,3 +94,6 @@ def test_edit_space_updated_db(page, test_web_address, db_connection):
         "£76.00 per night\n"
         "Available from: 2026-03-23 until 2026-03-29"
     )
+
+    # Click the updated space container
+    #age.locator(".t-space-container", has_text="Beautiful relaxing space edited").click()

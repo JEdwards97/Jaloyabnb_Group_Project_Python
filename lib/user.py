@@ -1,14 +1,16 @@
 import bcrypt
 from datetime import date, datetime
-import logging
 import re
+import logging
 
 class ValidationError(Exception):
+    """Custom exception raised when user input fails validation."""
     pass
+
 
 class User:
     """
-    Represents a user in `users` table of the database.
+    Represents a user in the `users` table of the database.
 
     Attributes:
         id (int): Unique identifier for the user.
@@ -16,12 +18,20 @@ class User:
         email (str): User's email address.
         dob (date): User's date of birth.
         phone (str): User's phone number.
-        password_hash (str): Hashed password for authentication.
+        password_hash (bytes): Hashed password for authentication.
     """
-    
-    def __init__(self, id: int, name: str, email: str, dob: date, phone: str, password_hash: str):
+
+    def __init__(self, id: int, name: str, email: str, dob: date, phone: str, password_hash: bytes):
         """
-        Represents a User interface with a hashed password
+        Initialize a new User instance.
+
+        Args:
+            id (int): User ID.
+            name (str): Full name.
+            email (str): Email address.
+            dob (date): Date of birth.
+            phone (str): Phone number.
+            password_hash (bytes): Hashed password.
         """
         self.id = id
         self.name = name
@@ -32,16 +42,26 @@ class User:
 
     def __repr__(self) -> str:
         """
-        String representation of User with ISO 8601 date standard
+        Return a string representation of the User instance
+        with ISO 8601 date formatting.
+
+        Returns:
+            str: User object formatted as a string.
         """
         dob = self.dob
         if isinstance(dob, str):
             dob = datetime.strptime(dob, "%Y-%m-%d").date()
-        return f"User({self.id}, {self.name}, {self.email}, {dob.strftime('%Y/%m/%d')}, {self.phone})"  
+        return f"User({self.id}, {self.name}, {self.email}, {dob.strftime('%Y/%m/%d')}, {self.phone})"
 
     def __eq__(self, other) -> bool:
         """
-        Compare with fields excluding password_hash
+        Compare two User instances for equality (ignores password_hash).
+
+        Args:
+            other (User): Another User object.
+
+        Returns:
+            bool: True if equal, False otherwise.
         """
         if not isinstance(other, User):
             return False
@@ -53,119 +73,173 @@ class User:
             self.phone == other.phone
         )
 
-    @classmethod
-    def create(cls, id: int, name: str, email: str, dob: date, phone: str, raw_password: str) -> "User":
-        """
-        Creates a new User instance from a raw password, hashing it automatically. Checks if password is valid.
-        """
-        cls.validate_password(raw_password)
-        password_bytes = raw_password.encode("utf-8")  
-        hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
-        return cls(id, name, email, dob, phone, hashed)
-
+    # ---------- Password Handling ----------
     @staticmethod
     def validate_password(password: str):
         """
-        Checks password meets security rules:
+        Validate password against security rules:
         - Not empty
         - At least 6 characters
-        - Contains at least one special character in '!@#$%^&*()-_+=[]{}|:;<>?,./~'
+        - Contains at least one special character
         - Contains at least one number
-        
+
+        Args:
+            password (str): Plain-text password.
+
         Raises:
-            ValidationError: If security rules not met
+            ValidationError: If password does not meet requirements.
+
+        Returns:
+            bool: True if valid.
         """
         SPECIAL_CHARS = set("!@#$%^&*()-_+=[]{}|:;<>?,./~")
         if not password:
-            logging.error("Validation failed: Password cannot be empty")
             raise ValidationError("Password cannot be empty")
         if len(password) < 6:
-            logging.error("Validation failed: Password too short")
             raise ValidationError("Password too short")
         if not any(char in SPECIAL_CHARS for char in password):
-            logging.error(
-                f"Validation failed: Password must contain at least one special character ({''.join(SPECIAL_CHARS)})"
-            )
-            raise ValidationError(
-                "Password must contain at least one special character"
-            )
+            raise ValidationError("Password must contain at least one special character")
         if not any(char.isdigit() for char in password):
-            logging.error("Validation failed: Password must contain a number")
             raise ValidationError("Password must contain a number")
         return True
 
-    def check_password(self, password) -> bool:
+    def check_password(self, password: str) -> bool:
         """
-        Verifies a plain-text password against the stored hashed password.
+        Verify a plain-text password against the stored hashed password.
 
         Args:
-            password (str): Plain-text password to verify.
+            password (str): Plain-text password.
 
         Returns:
             bool: True if the password matches, False otherwise.
         """
         return bcrypt.checkpw(password.encode("utf-8"), self.password_hash)
 
+    # ---------- Field Validators ----------
+    @staticmethod
+    def is_valid_name(name: str) -> bool:
+        """
+        Validate the user's name.
 
-    def is_valid_name(self) -> bool:
-        """
-        Validates the user's name.
-        
+        Args:
+            name (str): Full name.
+
         Raises:
-            ValidationError: If the name is empty.
+            ValidationError: If name is empty.
+
+        Returns:
+            bool: True if valid.
         """
-        if not self.name:
-            logging.error("Validation failed: Name cannot be empty")
+        if not name:
             raise ValidationError("Name cannot be empty")
         return True
-    
-    def is_valid_email(self) -> bool:
+
+    @staticmethod
+    def is_valid_email(email: str) -> bool:
         """
-        Validates the user's email
-        
+        Validate the user's email.
+
+        Args:
+            email (str): Email address.
+
         Raises:
-            ValidationError: If the email fails the regex match.
+            ValidationError: If email format is invalid.
+
+        Returns:
+            bool: True if valid.
         """
         EMAIL_REGEX = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
-        if re.match(EMAIL_REGEX, self.email) is None:
-            logging.error("Validation failed: invalid email")
+        if re.match(EMAIL_REGEX, email) is None:
             raise ValidationError("Email is invalid")
         return True
-    
-    def is_valid_dob(self) -> bool:
+
+    @staticmethod
+    def is_valid_dob(dob: date) -> bool:
         """
-        Verifies that the user's DOB:
-        - Not in the future
+        Validate the user's date of birth:
         - Not before 1900
-        
+        - Not in the future
+        - User must be at least 18 years old
+
+        Args:
+            dob (date): Date of birth.
+
         Raises:
-            ValidationError: If the DOB doesn't match the criteria.
+            ValidationError: If invalid.
+
+        Returns:
+            bool: True if valid.
         """
         today = date.today()
         min_date = date(1900, 1, 1)
-        max_date = today
-
-        if self.dob < min_date or self.dob > max_date:
-            logging.error(f"Validation failed: DOB {self.dob} not in valid range")
+        if dob < min_date or dob > today:
             raise ValidationError("DOB is not in a valid range")
+
+        eighteenth_birthday = dob.replace(year=dob.year + 18)
+        if today < eighteenth_birthday:
+            raise ValidationError("You must be 18 or older to sign up.")
         return True
-    
-    def is_valid_phone(self) -> bool:
+
+    @staticmethod
+    def is_valid_phone(phone: str) -> bool:
         """
-        Checks if the phone is valid.
-        
+        Validate the user's phone number.
+
+        Args:
+            phone (str): Phone number.
+
         Raises:
-            ValidationError: If the phone is empty.
+            ValidationError: If empty.
+
+        Returns:
+            bool: True if valid.
         """
-        if not self.phone:
-            logging.error("Validation failed: Phone cannot be empty")
+        if not phone:
             raise ValidationError("Phone cannot be empty")
         return True
-    
-    def is_valid(self):
-        """
-        Calls validation methods to verify attributes (except password)
 
+    @staticmethod
+    def is_valid(name, email, dob, phone) -> bool:
         """
-        if (self.is_valid_name() and self.is_valid_email() and self.is_valid_dob() and self.is_valid_phone()):
-            return True
+        Validate multiple user attributes together.
+
+        Args:
+            name (str): Full name.
+            email (str): Email address.
+            dob (date): Date of birth.
+            phone (str): Phone number.
+
+        Returns:
+            bool: True if all fields are valid.
+        """
+        User.is_valid_name(name)
+        User.is_valid_email(email)
+        User.is_valid_dob(dob)
+        User.is_valid_phone(phone)
+        return True
+
+    # ---------- Factory Method ----------
+    @classmethod
+    def create(cls, id: int, name: str, email: str, dob: date, phone: str, raw_password: str) -> "User":
+        """
+        Create a new User instance from raw input, hashing the password automatically.
+
+        Args:
+            id (int): User ID.
+            name (str): Full name.
+            email (str): Email address.
+            dob (date): Date of birth.
+            phone (str): Phone number.
+            raw_password (str): Plain-text password.
+
+        Returns:
+            User: A new User instance.
+
+        Raises:
+            ValidationError: If validation fails.
+        """
+        cls.is_valid(name, email, dob, phone)
+        cls.validate_password(raw_password)
+        password_bytes = raw_password.encode("utf-8")
+        hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+        return cls(id, name, email, dob, phone, hashed)

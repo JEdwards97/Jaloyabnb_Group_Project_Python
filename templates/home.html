@@ -1,40 +1,95 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>MakersBnB</title>
-        <link rel="stylesheet" href="/static/style.css" >
-    </head>
-    <body>
-        <p>This is the homepage.</p>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jaloya BnB</title>
+  <link href="{{ url_for('static', filename='css/output.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
+  <!-- Header -->
+  <header class="bg-white shadow sticky top-0 z-50">
+    <div class="container mx-auto px-3 py-3 flex justify-between items-center">
+        <a href="{{ url_for('home') }}" class="flex items-center space-x-2">
+            <img 
+                src="{{ url_for('static', filename='images/jaloya.png') }}" 
+                alt="Jaloya BnB Logo" 
+                style="height: 60px; width: auto;"
+            />
+            <span class="sr-only">Jaloya BnB</span>
+        </a>
+      <nav>
         {% if user %}
-            <p>Welcome, {{ user.name }}!</p>
-            <ul>
-                <li><a href="/list-a-space">List Space</a></li>
-                <li><a href="/my-bookings/{{ user.id }}">My Bookings</a></li>
-                <li><a href="/my-spaces/{{ user.id }}">My Spaces</a></li>
-                <li><a href="{{ url_for('logout') }}">Logout</a></li>
-            </ul>
-            <ul>
-                {%for space in spaces %}
-                <li>
-                    <a href="book-space/{{ space.id }}">{{ space.name }}<a/>
-                <li/>
-                {% endfor %}
-            <ul/>
-
+          <ul class="flex space-x-4">
+            <li><a href="/list-a-space" class="text-gray-700 hover:text-hover-brand">List Space</a></li>
+            <li><a href="/my-bookings/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Bookings</a></li>
+            <li><a href="/my-spaces/{{ user.id }}" class="text-gray-700 hover:text-hover-brand">My Spaces</a></li>
+            <li><a href="{{ url_for('logout') }}" class="text-red-500 hover:text-red-700">Logout</a></li>
+          </ul>
         {% else %}
-            <p>Welcome, Guest!</p>
-            <ul>
-                <ul>
-                {%for space in spaces %}
-                <li>
-                    <a href="book-space/{{ space.id }}">{{ space.name }}<a/>
-                <li/>
-                {% endfor %}
-            <ul/>
-                <li><a href="/signup">Sign Up</a></li>
-                <li><a href="/login">Login</a></li>
-            </ul>
+          <ul class="flex space-x-4">
+            <li><a href="/signup" class="text-gray-700 hover:text-brand">Sign Up</a></li>
+            <li><a href="/login" class="text-gray-700 hover:text-brand">Login</a></li>
+          </ul>
         {% endif %}
-    </body>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-brand to-[#fca17d] text-white py-20">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-4xl font-bold mb-4">Find your next stay with Jaloya</h2>
+      <p class="text-lg mb-6">Book unique spaces from local hosts around the world.</p>
+
+
+      <!-- Search Form -->
+      <form action="/search" method="GET" class="max-w-3xl mx-auto flex flex-col md:flex-row gap-4 bg-white rounded-xl p-4 shadow-lg">
+        <input type="text" name="location" placeholder="Where are you going?" 
+               class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800">
+        <input type="date" name="check_in"
+               class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800">
+        <input type="date" name="check_out"
+               class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-gray-800">
+        <button type="submit" class="bg-brand text-white font-semibold px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors duration-200 cursor-pointer">
+                Search
+        </button>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- Featured Spaces -->
+  <main class="container mx-auto px-4 py-12 flex-grow">
+    <h3 class="text-2xl font-bold mb-6 text-center">Featured Spaces</h3>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      {% for space in spaces %}
+        <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden">
+          <img src="{{ space.image_url or url_for('static', filename='images/placeholder.jpg') }}" 
+               alt="{{ space.name }}" class="w-full h-48 object-cover">
+          <div class="p-4 text-left">
+            <h4 class="text-xl font-semibold text-brand">{{ space.name }}</h4>
+            <p class="text-gray-600 mb-2">{{ space.description }}</p>
+            <p class="font-bold">£{{ space.price_per_night }} <span class="text-sm text-gray-500">/ night</span></p>
+            <p class="text-sm text-gray-500">Available {{ space.available_from.strftime("%B %d, %Y") }} – {{ space.available_until.strftime("%B %d, %Y") }}</p>
+            <a href="book-space/{{ space.id }}" 
+               class="inline-block mt-3 bg-brand text-white px-4 py-2 rounded-lg hover:bg-orange-600">
+              View Details
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <p class="col-span-full text-center text-gray-500">No spaces available right now. Be the first to <a href="/list-a-space" class="text-brand underline">list a space</a>!</p>
+      {% endfor %}
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white shadow mt-10">
+    <div class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+      &copy; 2025 Jaloya BnB. All rights reserved.
+    </div>
+  </footer>
+</body>
 </html>

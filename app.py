@@ -20,7 +20,7 @@ def home():
 
 @app.errorhandler(404)
 def page_not_found(e):
-    return render_template('404.html'), 404
+    return render_template('404.html', user=current_user if current_user.is_authenticated else None), 404
 
 from routes.user import apply_user_routes
 apply_user_routes(app, login_manager)
@@ -33,5 +33,4 @@ apply_booking_routes(app)
 
 if __name__ == '__main__':
     app.run(debug=True, port=int(os.environ.get('PORT', 5001)))
-
 
