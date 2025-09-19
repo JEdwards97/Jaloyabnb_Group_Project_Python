@@ -80,10 +80,12 @@ def apply_user_routes(app, login_manager):
             
             existing_user = repository.find_by_email(email)
             if existing_user is None:
-                return "User does not exist <a href='/signup'>Sign Up</a>", 400
+                flash("User does not exist", "error")
+                return render_template("login.html")
             
             if not existing_user.check_password(password):
-                return "Invalid credentials <a href='/login'>Try again</a>", 400
+                flash("Invalid credentials", "error")
+                return render_template("login.html")
             
             user = User(existing_user)
             login_user(user)

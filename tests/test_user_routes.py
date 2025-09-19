@@ -13,7 +13,7 @@ def test_register_new_user_in_sign_up(page: Page, test_web_address, db_connectio
     page.fill("input#email", "user@example.com")
     page.fill("input#password", "password1@")
     page.fill("input#name", "John Doe")
-    page.fill("input#dob", "2000-10-10")
+    page.eval_on_selector("#dob", "el => el.value = '2000-10-10'")
     page.fill("input#phone", "01234567890")
     page.click("button[type='submit']")
 
@@ -29,7 +29,7 @@ def test_return_error_sign_up_already_registered(page: Page, test_web_address, d
     page.fill("input#email", "user@example.com")
     page.fill("input#password", "password1@")
     page.fill("input#name", "John Doe")
-    page.fill("input#dob", "2000-10-10")
+    page.eval_on_selector("#dob", "el => el.value = '2000-10-10'")
     page.fill("input#phone", "01234567890")
     page.click("button[type='submit']")
 
@@ -40,12 +40,13 @@ def test_return_error_sign_up_already_registered(page: Page, test_web_address, d
     page.fill("input#email", "user@example.com")
     page.fill("input#password", "password1@")
     page.fill("input#name", "John Doe")
-    page.fill("input#dob", "2000-10-10")
+    page.eval_on_selector("#dob", "el => el.value = '2000-10-10'")
     page.fill("input#phone", "01234567890")
     page.click("button[type='submit']")
 
     # Expect error message on the page
-    expect(page.locator("body")).to_have_text("Email already registered Login here")
+    # expect(page.locator("p-4.rounded.lg")).to_have_text("Email already registered")
+    expect(page.get_by_text("Email already registered")).to_be_visible()
 
 
 # ============================
@@ -60,7 +61,7 @@ def test_successful_user_log_in(page: Page, test_web_address, db_connection):
     page.fill("input#email", "user@example.com")
     page.fill("input#password", "password1@")
     page.fill("input#name", "John Doe")
-    page.fill("input#dob", "2000-10-10")
+    page.eval_on_selector("#dob", "el => el.value = '2000-10-10'")
     page.fill("input#phone", "01234567890")
     page.click("button[type='submit']")
 
@@ -84,7 +85,7 @@ def test_return_error_invalid_email(page: Page, test_web_address, db_connection)
     page.fill("input#password", "password1@")
     page.click("button[type='submit']")
 
-    expect(page.locator("body")).to_have_text("User does not exist Sign Up")
+    expect(page.get_by_text("User does not exist")).to_be_visible()
 
 
 def test_return_error_invalid_password(page: Page, test_web_address, db_connection):
@@ -95,7 +96,7 @@ def test_return_error_invalid_password(page: Page, test_web_address, db_connecti
     page.fill("input#email", "user@example.com")
     page.fill("input#password", "password1@")
     page.fill("input#name", "John Doe")
-    page.fill("input#dob", "2000-10-10")
+    page.eval_on_selector("#dob", "el => el.value = '2000-10-10'")
     page.fill("input#phone", "01234567890")
     page.click("button[type='submit']")
 
@@ -108,7 +109,7 @@ def test_return_error_invalid_password(page: Page, test_web_address, db_connecti
     page.fill("input#password", "wrongpass1@")
     page.click("button[type='submit']")
 
-    expect(page.locator("body")).to_have_text("Invalid credentials Try again")
+    expect(page.get_by_text("Invalid credentials")).to_be_visible()
 
 
 # ============================
@@ -123,7 +124,7 @@ def test_successful_user_log_out(page: Page, test_web_address, db_connection):
     page.fill("input#email", "user@example.com")
     page.fill("input#password", "password1@")
     page.fill("input#name", "John Doe")
-    page.fill("input#dob", "2000-10-10")
+    page.eval_on_selector("#dob", "el => el.value = '2000-10-10'")
     page.fill("input#phone", "01234567890")
     page.click("button[type='submit']")
 

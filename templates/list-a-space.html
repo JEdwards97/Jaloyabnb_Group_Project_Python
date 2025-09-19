@@ -129,13 +129,13 @@
     <script>
   document.addEventListener('DOMContentLoaded', function() {
       flatpickr("#available_from", {
-          dateFormat: "d-m-Y",
+          dateFormat: "Y-m-d",
           minDate: "{{ today_date }}",
           disableMobile: false,
           theme: "light"
       });
        flatpickr("#available_until", {
-          dateFormat: "d-m-Y",
+          dateFormat: "Y-m-d",
           minDate: "{{ tomorrow_date }}",
           disableMobile: false,
           theme: "light"

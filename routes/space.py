@@ -19,7 +19,7 @@ def apply_space_routes(app):
         today = date.today()
         today_date = today.isoformat()
         tomorrow = today + timedelta(days=1)
-        tomorrow_date = tomorrow.isoformat()  # 'YYYY-MM-DD' for tomorrow
+        tomorrow_date = tomorrow.isoformat()
         if request.method == 'POST':
             name = request.form.get('name')
             description = request.form.get('description')
