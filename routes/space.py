@@ -43,30 +43,37 @@ def apply_space_routes(app):
         connection = get_flask_database_connection(app)
         repository = SpaceRepository(connection)
         space = repository.find(id)
-        print(space)
+
         if request.method == 'POST':
+            # Retrieve form values
             space_id = int(request.form.get('space_id'))
             name = request.form.get('name')
             description = request.form.get('description')
             price_per_night = request.form.get('price_per_night')
-            available_from = request.form.get('available_from')
-            available_until = request.form.get('available_until')
-            available_from_date = datetime.strptime(available_from, "%Y-%m-%d").date()
-            available_until_date = datetime.strptime(available_until, "%Y-%m-%d").date()
+
+            # Convert price to Decimal
             price = Decimal(price_per_night)
-            today = date.today()
-            if available_from_date < today or available_until_date < today: 
-                flash("Dates cannot be in the past.", "error")
-                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
-                return render_template('edit-space.html')
-            if available_from_date > available_until_date: 
-                flash("'Available from' date cannot be after 'Available until' date.", "error")
-                updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
-                return render_template('edit-space.html')
-            updated_space = Space(space_id, name, description, price, available_from_date, available_until_date, user_id)
+
+            # Create updated space object keeping original availability dates
+            updated_space = Space(
+                space_id,
+                name,
+                description,
+                price,
+                space.available_from,  # keep original date
+                space.available_until, # keep original date
+                user_id
+            )
+
+            # Save to database
             repository.update(updated_space)
+            flash("Space updated successfully!", "success")
             return redirect(f'/my-spaces/{user_id}')
-        return render_template('edit-space.html', space = space, user=current_user)
+
+        # GET request: show current space values
+        return render_template('edit-space.html', space=space, user=current_user)
+
+
     
     @app.route('/my-spaces/<int:id>', methods=['GET'])
     @login_required
@@ -78,7 +85,7 @@ def apply_space_routes(app):
         repository = SpaceRepository(connection)
     
         user_spaces = repository.all_user(id)
-        return render_template('my-spaces.html', spaces=user_spaces)
+        return render_template('my-spaces.html', user=current_user, spaces=user_spaces)
 
 
     @app.route('/my-spaces/<int:id>/<int:space_id>', methods=['GET'])
@@ -101,7 +108,7 @@ def apply_space_routes(app):
             user = user_repo.find(booking.user_id)
             bookings_with_users.append((booking, user)) 
 
-        return render_template('space-listing.html', space=user_space, bookings=bookings_with_users)
+        return render_template('space-listing.html', user=current_user, space=user_space, bookings=bookings_with_users)
 
     
     @app.route('/my-spaces/<int:id>/<int:space_id>', methods=['POST'])
@@ -128,7 +135,7 @@ def apply_space_routes(app):
             booking_user = user_repo.find(b.user_id)
             bookings_with_users.append((b, booking_user))
         
-        return render_template('space-listing.html', space=user_space, bookings=bookings_with_users)
+        return render_template('space-listing.html', user=current_user, space=user_space, bookings=bookings_with_users)
 
     
     @app.route('/book-space/<int:id>', methods=['GET'])
