@@ -14,6 +14,7 @@ class DatabaseConnection:
     def __init__(self, test_mode=False):
         self.test_mode = test_mode
         self.connection = None  # initialize connection
+        print("DATABASE_URL =", os.getenv("DATABASE_URL"))
 
     def connect(self):
         """
