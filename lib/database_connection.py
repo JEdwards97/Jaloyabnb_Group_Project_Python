@@ -20,22 +20,28 @@ class DatabaseConnection:
     # to localhost and select the database name given in argument.
     def connect(self):
         try:
-            user = os.getenv("POSTGRES_USER")
-            password = os.getenv("POSTGRES_PASSWORD")
-            host = os.getenv("POSTGRES_HOST", "localhost")
-            dbname = self._database_name()
-
-            if user and password:
-                dsn = f"postgresql://{user}:{password}@{host}/{dbname}"
+            # Use Render DATABASE_URL if available
+            database_url = os.getenv("DATABASE_URL")
+            if database_url:
+                dsn = database_url
             else:
-                dsn = f"postgresql://{host}/{dbname}"
+                user = os.getenv("POSTGRES_USER")
+                password = os.getenv("POSTGRES_PASSWORD")
+                host = os.getenv("POSTGRES_HOST", "localhost")
+                dbname = self._database_name()
+                port = os.getenv("POSTGRES_PORT", "5432")
+
+                if user and password:
+                    dsn = f"postgresql://{user}:{password}@{host}:{port}/{dbname}"
+                else:
+                    dsn = f"postgresql://{host}:{port}/{dbname}"
 
             self.connection = psycopg.connect(dsn, row_factory=dict_row)
-        except psycopg.OperationalError:
+        except psycopg.OperationalError as e:
             raise Exception(
-                f"Couldn't connect to the database {self._database_name()}! "
-                f"Did you create it using `createdb {self._database_name()}`?"
-            )
+                f"Couldn't connect to the database! "
+                f"Did you set the right credentials and database URL? Error: {e}"
+                )
 
 
     # This method seeds the database with the given SQL file.
