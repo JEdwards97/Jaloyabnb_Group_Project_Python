@@ -19,6 +19,13 @@ def home():
     spaces = repository.all()
     return render_template('home.html', spaces=spaces, user=current_user if current_user.is_authenticated else None)
 
+@app.route("/seed")
+def seed_database():
+    connection = get_flask_database_connection(app)
+    connection.connect()
+    connection.seed("seeds/jaloya_seed_demo.sql")
+    return "Database seeded!"
+
 @app.route('/search', methods=['GET'])
 def search_spaces(): 
     connection = get_flask_database_connection(app)
